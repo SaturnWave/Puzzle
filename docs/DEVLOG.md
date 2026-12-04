@@ -4,6 +4,17 @@ Her oturumun kararları, bulguları ve değişiklikleri. En yeni kayıt en üstt
 
 ---
 
+## 2026-12-04 · Oturum 41 — Kapalı teste Fiverr testçileri (Grayo, 25 kişi)
+
+- Sahip Fiverr'dan 25 testçi aldı (Grayo, Hindistan). Adres listesi sahibin masaüstündeki CSV'de; repoya girmez.
+- **Play Console:**
+  - "Fiverr - Grayo" listesi (25) zaten vardı. Adresleri CSV'dekilerle aynı: 25'te 25, özetleriyle karşılaştırıldı, adresler yazdırılmadı.
+  - Kapalı test "Alpha"da liste seçildi. Seçili listeler: "SketchPaint testers" (30) ve "Fiverr - Grayo" (25). "Masa testçileri" (28) ve "Testers1" (9) seçili değil.
+  - Hindistan kanalın ülkelerinde ("Targeted"). Kanal 3 (1.0) sürümünde, 178 ülkede.
+  - Yayın özetinde tek değişiklik vardı ("Add 1 email list: Fiverr - Grayo"). İncelemeye gönderildi, ön denetimden geçti, 4 Aralık akşamı "in review".
+- **Grayo:** Testçiler 24–48 saatte katılmaya başlar. 14 günlük test bitince Grayo'ya haber verilir. Sahibe Grayo'ya gönderilecek İngilizce cevap, katılma bağlantılarıyla verildi.
+- **Sıradaki:** Google'ın onayı, sonra 14 günün dolması. Sonraki adım sahibin.
+
 ## 2026-11-05 · Oturum 40 — H9'un düzeltmesi: bağlı hesap her oturumda okur, kart Ayarlar'ı kapatır
 
 - Sahip, H9'un iki önerisine: "Ok yap".
