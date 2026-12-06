@@ -4,6 +4,20 @@ Her oturumun kararları, bulguları ve değişiklikleri. En yeni kayıt en üstt
 
 ---
 
+## 2026-12-06 · Oturum 42 — Kapalı test: testçiler katıldı
+
+- **Google'ın onayı:** "Fiverr - Grayo" listesini ekleyen değişiklik 4 Aralık'ta yayımlandı. Yayın özeti: "Last published on December 4, 2026", incelemede değişiklik yok. Kanal "Alpha"da seçili listeler aynı: "Fiverr - Grayo" (25) ve "SketchPaint testers" (30).
+- **Panodaki üretim koşulları (Museum Puzzle):**
+  - "Have at least 12 testers opted-in to your closed test" adımı tamamlandı (✓). 30 Ekim'de 3 kişiydi.
+  - "Run your closed test with at least 12 testers, for at least 14 days" adımı açık. Google'ın koşulu: başvuru günü en az 12 testçi katılmış olmalı ve son 14 gün kesintisiz katılmış kalmış olmalı.
+  - Kesin sayı ve gün sayacı henüz gösterilmiyor. Pastel Rows'ta aynı yerde "12 testers have currently been opted in for 9 days continuously" yazıyor; Museum Puzzle'da bu satır yok, yani 12. katılım son bir gün içinde olmuş görünüyor.
+- **İstatistikler** bir gün geriden geliyor. 4 Aralık'a kadar yüklü cihaz 1 (Türkiye); Hindistan'dan kurulum henüz görünmüyor.
+- **Hesaptaki diğer oyunlar** (pano satırları):
+  - Pastel Rows: 12 testçi, 9 gündür kesintisiz. Aynı iki liste seçili. Tam 12 olduğu için biri ayrılırsa yerine gelenin 14 günü baştan sayılır.
+  - Masa 11, Sketch & Paint 7, Dress & Paint 4 testçi.
+- Fiverr bağlayıcısı yeniden giriş istiyor; Grayo'nun mesajları bu oturumda okunamadı.
+- **Sıradaki:** Museum Puzzle'da gün sayacı görününce başlangıç günü yazılır. 14 gün dolunca Grayo'ya haber verilir; üretim başvurusu sahibin.
+
 ## 2026-12-04 · Oturum 41 — Kapalı teste Fiverr testçileri (Grayo, 25 kişi)
 
 - Sahip Fiverr'dan 25 testçi aldı (Grayo, Hindistan). Adres listesi sahibin masaüstündeki CSV'de; repoya girmez.
