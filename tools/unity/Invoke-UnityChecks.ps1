@@ -4,7 +4,7 @@
 #
 # usage (from the repository root): .\tools\unity\Invoke-UnityChecks.ps1 [-Only OfferCheck,BoosterCheck]
 # Run node tools/unity/sync-engine.js first, so the project holds today's engine, levels and words. The logs go to
-# out/unity/checks. The machine has memory for one Unity Editor, so this waits until any other has closed.
+# out/unity/checks. The machine has memory for one Unity Editor, so this waits while another project uses one.
 param([string[]]$Only = @())
 
 $ErrorActionPreference = 'Stop'
@@ -38,10 +38,13 @@ $checks = @(
     @{ Name = 'MusicCheck';            Says = 'Music check: passed'; PlaysOn = $true }
 )
 
+# A test series of another project opens its next Editor seconds after it closes the last one, so after a wait the
+# machine counts as free only when a minute has passed and no Editor is open.
 function Wait-ForOtherEditors {
     while ($editors = @(Get-Process -Name Unity -ErrorAction SilentlyContinue | Where-Object { $_.Path -like '*\Editor\Unity.exe' })) {
         Write-Output ('{0:HH:mm:ss} waiting for another Unity Editor to close (process {1})' -f (Get-Date), ($editors.Id -join ', '))
         $editors | Wait-Process
+        Start-Sleep -Seconds 60
     }
 }
 
