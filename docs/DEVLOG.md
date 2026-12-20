@@ -42,7 +42,14 @@ Her oturumun kararları, bulguları ve değişiklikleri. En yeni kayıt en üstt
   - Satın alma hikâyeleri aynı ayarın satan derlemesiyle oynuyor (`StoryStudio.EconomyThatSells`); mağaza yürüyüşü gönderilen ayarda "Yakında" kartını deniyor.
 - **Görüntüler:** teklif kartı beş ekran boyunda ve dört dilde (tr, en, ru, ja), mağaza ve Ayarlar beş boyda, 40 ekran yürüyüşü telefonda ve katlanırın içinde alındı ve bakıldı. Tek düğme ortada, sönükken nedeni okunuyor; mağaza şeritsiz de ortalı; hiçbir kart reklamdan söz etmiyor. Yazı taşması yok: kenarı geçen 65 satırın hepsi sayfa kayarken alınan karelerde, önceki yürüyüşlerdeki gibi.
 - **Telefon testleri:** T599–T602 (F35) eklendi; T597 ve T598 ile birlikte vc4'ün yükleme kapısı.
-- **Sıradaki:** vc4'ün paketi, PLAY_RELEASE 10 ve testçiler. Herkese açmadan önce sahibe bir daha sorulur.
+- **Sahip (aynı gün):** "We don't need additional tessters i don't wanna wait another 14 days". vc4 için ayrı bir testçi turu yok; yukarıdaki "önce testçilere gider" kalktı.
+  - 14 gün ve 12 testçi yalnız başvurunun koşulu; doldu ve başvuruda kullanıldı. Google'ın sayfası (answer/14151465): başvuru onaylanınca Production sayfası açılır. Aynı sayfa, başvurunun "daha fazla test gerekli" diye dönebileceğini de söylüyor (12'den az testçi ya da az katılım). O yüzden kapalı test ve testçi listesi cevap gelene kadar olduğu gibi kalır.
+  - Telefon şu an bağlanamıyor (sahip uzakta çalışıyor); bağlayınca haber verecek. Google'ın cevabı beklenirken bu kimseyi bekletmiyor.
+- **Paket hazır (PLAY_RELEASE 10, 1. adım):** 19 denetimin hepsi paketin kodunda (`982b0e6`) geçti, sonra paket derlendi: versionCode 4, 331.469.031 bayt, SHA-256 `cc0c9a44…87643c`, yükleme anahtarıyla imzalı. İzinler tam beş, Play Asset Delivery'nin iki servisi yerinde, altı yerel kütüphane 16 KB hizalı, temel modül 59,6 MB.
+  - versionCode 3'ün paketiyle dosya dosya karşılaştırıldı (`out/tests/compare-bundles.py`): manifestte yalnız versionCode değişti, Java kodu (dex) birebir aynı. Değişenler oyunun derlenmiş kodu, 13 dilin yazıları ve ekonomi paketi (`"ads":"none"`, `"comingSoon"`).
+  - APK seti 4 Kasım'da telefona kurulan kopyayla aynı hata ayıklama anahtarıyla imzalı: telefonda hâlâ o kopya varsa üstüne kurulur, ilerleme silinmez.
+- **Aynı anda iki Unity:** 18:08'de bu işin Unity'si Covered Lot'unkiyle aynı anda açıldı, boş bellek 1 GB'a indi. Bu iş durduruldu, iki oturum Unity'yi sırayla kullandı. `Invoke-UnityChecks.ps1` artık başka bir Editor kapandıktan bir dakika sonra yeniden bakıyor.
+- **Sıradaki:** telefon ve tablet bağlanınca PLAY_RELEASE 10'un 2–5. adımları; sonra üretim, Google'ın onayı ve sahibin ayrı "evet"iyle.
 
 ## 2026-12-06 · Oturum 42 — Kapalı test: testçiler katıldı
 

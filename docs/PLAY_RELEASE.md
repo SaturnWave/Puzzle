@@ -7,11 +7,11 @@
 | Ne | Değer |
 |---|---|
 | Paket kimliği | `com.saturnwave.museumpuzzle` (Play Console'daki "Museum Puzzle" kaydı, 2026-10-27) |
-| versionCode / versionName | 3 / 1.0 (2 Kasım). versionCode 2 / 1.0 (29 Ekim). versionCode 1 / 1.0 (28 Ekim) Play'den kurulunca her açılışta kapanıyordu: 9. bölüm |
+| versionCode / versionName | 4 / 1.0 (20 Aralık, derlendi, henüz yüklenmedi). versionCode 3 / 1.0 (2 Kasım, kapalı testte). versionCode 2 / 1.0 (29 Ekim). versionCode 1 / 1.0 (28 Ekim) Play'den kurulunca her açılışta kapanıyordu: 9. bölüm |
 | Derleme türü | Mağaza derlemesi, gerçek parayla hiçbir şey satmıyor (`economy/default.json` → `build.realMoneyPurchases: "comingSoon"`; versionCode 1 ve 2'de `"store"`): altın paketleri "Yakında", Play'in mağazası hiç sorulmuyor. versionCode 4'ten beri reklam **yok** (`build.ads: "none"`): teklifte ve mağazada reklam düğmesi çıkmaz, "+5 hamle" yalnız altınla alınır; versionCode 1–3'te üç saniyelik canlandırma kartıydı (`"simulated"`). Test modu **yok**. Giriş sayfası "Sürüm 1.0" der ("test sürümü" demez). Bulut kaydı UGS'nin `production` ortamına gider. versionCode 3'ten beri Play Games projesi 235305914512 (manifestte `com.google.android.gms.games.APP_ID`) ve istatistik Aptabase'in AB bölgesinden |
 | Hedef | Android 16 (API 36), en düşük Android 8.0 (API 26), yalnız 64-bit ARM (arm64-v8a), IL2CPP |
-| Dosya | `D:/puzzle-cache/play/museumpuzzle-vc3-upload.aab` (depo dışında; depoya girmez): 331.466.494 bayt, SHA-256 `d13cbd39…ec5f08` (4 Kasım, `PlayGamesStart`'lı; 2 Kasım'ın paketi `c7074222…1cea2e` yüklenmedi, H7). Yanında bundletool'un APK seti `museumpuzzle-vc3-upload.apks`; setin APK'ları hata ayıklama anahtarıyla imzalı (`F1:57…`, Play Games'te kayıtlı). versionCode 2: `museumpuzzle-vc2-upload.aab`, 331.463.587 bayt, SHA-256 `5bde01e4…7dba64`; versionCode 1'e göre 25 MB'lık fark yerel kütüphanelerin sembol tabloları (telefona inmez). versionCode 1: `museumpuzzle-vc1-upload.aab`, 306.397.933 bayt, SHA-256 `d6eb69ff…78eb9a` |
-| Boyut | Paket dosyası 306,4 milyon bayt. Telefonun indirdiği (bundletool `get-size total`): temel modül 59,6 MB (Play'in sınırı 200 MB); temel modülle birlikte `UnityDataAssetPack` 305,1 MB, parçanın kendi payı ≈245,5 MB (aşağıda) |
+| Dosya | `D:/puzzle-cache/play/museumpuzzle-vc4-upload.aab` (depo dışında; depoya girmez): 331.469.031 bayt, SHA-256 `cc0c9a44…87643c` (20 Aralık, `982b0e6`'dan). Yanında bundletool'un APK seti `museumpuzzle-vc4-upload.apks`; setin APK'ları hata ayıklama anahtarıyla imzalı (`F1:57…`, Play Games'te kayıtlı). versionCode 3: `museumpuzzle-vc3-upload.aab`, 331.466.494 bayt, SHA-256 `d13cbd39…ec5f08` (4 Kasım, `PlayGamesStart`'lı; 2 Kasım'ın paketi `c7074222…1cea2e` yüklenmedi, H7). versionCode 2: `museumpuzzle-vc2-upload.aab`, 331.463.587 bayt, SHA-256 `5bde01e4…7dba64`; versionCode 1'e göre 25 MB'lık fark yerel kütüphanelerin sembol tabloları (telefona inmez). versionCode 1: `museumpuzzle-vc1-upload.aab`, 306.397.933 bayt, SHA-256 `d6eb69ff…78eb9a` |
+| Boyut | Paket dosyası 331,5 milyon bayt (versionCode 4). Telefonun indirdiği (bundletool `get-size total`): temel modül 59,6 MB (Play'in sınırı 200 MB); temel modülle birlikte `UnityDataAssetPack` 305,1 MB, parçanın kendi payı ≈245,5 MB (aşağıda) |
 | İzinler | Tam beş: `VIBRATE`, `INTERNET`, `ACCESS_NETWORK_STATE`, `com.android.vending.BILLING` ve Unity'nin `…DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`'ı. Reklam kimliği (`AD_ID`) yok |
 | İmza | Sizin yükleme anahtarınız (`upload`), 3. bölüm. Unity paketi kendi hata ayıklama anahtarıyla derler; derleme o imzayı çıkarıp paketi Java'nın `jarsigner`'ıyla sizin anahtarınızla yeniden imzalar |
 
@@ -49,7 +49,7 @@ Bunu tutan testler: `MetaOfferTests`, `OutOfMovesOfferTests`, `ShopViewTests`, `
 | 17 | Google | Kapalı testin koşulları: en az 12 testçi, 14 gün | Tamam, 2026-12-20: panoda üç adım da işaretli, "Apply for production" açık |
 | 18 | Sahip, Claude | Üretim erişimi başvurusu (11) | Gönderildi, 2026-12-20 16:17; Google'ın cevabı bekleniyor (genelde 7 gün ya da daha kısa) |
 | 19 | Sahip | İlk herkese açık sürümün içeriği | Karar, 2026-12-20: versionCode 4, reklam düğmeleri olmadan (11) |
-| 20 | Claude, sahip | versionCode 4: reklamsız derleme, paket, 10. bölümün sırası, testçilere; herkese açmak sahibin ayrı onayıyla | Sürüyor, 2026-12-20 |
+| 20 | Claude, sahip | versionCode 4: reklamsız derleme, paket, 10. bölümün sırası, sonra üretim; ayrı bir testçi turu yok (sahip, 2026-12-20). Herkese açmak sahibin ayrı onayıyla | Paket hazır, 2026-12-20: 10'un 1. adımı tamam (19 denetim ve paket aynı kodda, `982b0e6`). 2–5. adımlar telefon ve tablet bağlanınca (T597–T602); sahip haber verecek |
 
 ## 3. Yükleme anahtarı
 
@@ -100,7 +100,7 @@ Yüklenecek bir paketten önce denetimler koşulur (10. bölüm, 1. adım). Unit
 "C:\Program Files\Unity\Hub\Editor\6000.6.4f1\Editor\Unity.exe" -batchmode -quit -projectPath C:\Users\arcan\puzzle\unity -executeMethod Puzzle.Client.EditorTools.PlayBundle.Run -logFile out\unity\play-bundle.log
 ```
 
-Kod: `unity/Assets/Editor/PlayBundle.cs`. Süre ≈15–20 dakika (28 Ekim: 18 dakika). Derleme sırayla:
+Kod: `unity/Assets/Editor/PlayBundle.cs`. Süre Unity'nin önbelleğine göre 7–30 dakika (28 Ekim: 18, 4 Kasım: 7, 20 Aralık: 28). Derleme sırayla:
 
 1. Editor'ın türettiği dosyaları günceller (test APK'sındaki gibi).
 2. Ekonomi ayarının mağaza derlemesi olduğuna bakar: satın alma `"store"` ya da `"comingSoon"` değilse, reklam `"none"` değilse durur (1. bölüm).
@@ -466,7 +466,7 @@ Kişisel geliştirici hesabında oyun herkese açılmadan önce Google'dan üret
 | What changes did you make to your game based on what you learned during your closed test? | Version 2 fixed the crash at start the same day. Version 3 added Google Play Games linking, so progress moves to a new phone. After a tester's report we cut the delay between two devices from 12 hours to 1 that day. Version 4, now in preparation, checks the other device every time the game opens. |
 | How did you decide that your game is ready for production? | In the last 28 days Play Console shows no crashes, no ANRs and no policy issues. About 6,200 automated tests pass. Versions 2 and 3 were installed from the release bundle and played on a real phone before upload, and version 4 goes to testers before it goes to production. |
 
-**İlk herkese açık sürüm (karar, 2026-12-20):** versionCode 4. H9'un düzeltmesi içinde, reklam düğmeleri yok, altın paketleri "Yakında". Seviye sonundaki beş ek hamle gerçek reklamlar gelene kadar yalnız altınla alınır. 10. bölümün sırası eksiksiz yapılır; paket önce testçilere gider, herkese açmak sahibin ayrı onayını ister.
+**İlk herkese açık sürüm (karar, 2026-12-20):** versionCode 4. H9'un düzeltmesi içinde, reklam düğmeleri yok, altın paketleri "Yakında". Seviye sonundaki beş ek hamle gerçek reklamlar gelene kadar yalnız altınla alınır. 10. bölümün sırası eksiksiz yapılır. Ayrı bir testçi turu ve yeni bir 14 gün yok (sahibin kararı, aynı gün): koşul doldu, başvuruda kullanıldı. Kapalı test ve testçi listesi Google'ın cevabı gelene kadar olduğu gibi kalır. Herkese açmak sahibin ayrı onayını ister.
 
 - **versionCode 3 üretime terfi ettirilmez.** "Reklam izle" düğmeleri "TEST SÜRÜMÜ" yazan canlandırma kartını açıyor; herkese açık bir oyunda bu olmaz.
 - **Gerçek reklamlar ve satın alma ilk güncellemede gelir** (Pastel Rows'taki seçimle aynı). Önce ödeme profili, beş ürün (8.7), reklam hesabı, rıza formu, Ads ve Data safety formları ile politikanın güncellenmesi gerekir.
