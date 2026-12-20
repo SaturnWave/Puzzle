@@ -290,9 +290,9 @@ namespace Puzzle.Client.EditorTools
 
             string baseApk = TakeOutTheBaseApk(plan.ApkSetPath);
             string identity = AndroidBuild.WhatAaptSays(baseApk, "badging").Split('\n')[0].Trim();
-            if (!identity.Contains($"name='{AndroidBuild.PackageId}'") || !identity.Contains($"versionCode='{plan.VersionCode}'") || !identity.Contains($"versionName='{plan.VersionName}'"))
+            if (!identity.Contains($"name='{GameIdentity.ApplicationId}'") || !identity.Contains($"versionCode='{plan.VersionCode}'") || !identity.Contains($"versionName='{plan.VersionName}'"))
             {
-                throw new InvalidOperationException($"the base APK says \"{identity}\", where the bundle is {AndroidBuild.PackageId}, versionCode {plan.VersionCode}, versionName {plan.VersionName}");
+                throw new InvalidOperationException($"the base APK says \"{identity}\", where the bundle is {GameIdentity.ApplicationId}, versionCode {plan.VersionCode}, versionName {plan.VersionName}");
             }
 
             Debug.Log($"Play bundle: the base APK says \"{identity}\".");

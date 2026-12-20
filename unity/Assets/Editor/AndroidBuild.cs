@@ -42,16 +42,6 @@ namespace Puzzle.Client.EditorTools
         /// </summary>
         private const string KeptLibraryManifest = "Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/src/main/AndroidManifest.xml";
 
-        /// <summary>The name under the icon is a placeholder: the game's name is decided last.</summary>
-        private const string CompanyName = "SaturnWave";
-        private const string ProductName = "Puzzle";
-
-        /// <summary>
-        /// The game's permanent package name, the same as its iOS bundle id (decided 2026-10-25): the stores know the game and
-        /// its products by it (com.saturnwave.museumpuzzle.coins.pouch), so it stays when the name is decided.
-        /// </summary>
-        internal const string PackageId = "com.saturnwave.museumpuzzle";
-
         public static void Run()
         {
             try
@@ -129,7 +119,7 @@ namespace Puzzle.Client.EditorTools
             "android.permission.INTERNET",
             "com.android.vending.BILLING",
             "android.permission.ACCESS_NETWORK_STATE",
-            PackageId + PackagePermissions.UnitysReceiverSuffix,
+            GameIdentity.ApplicationId + PackagePermissions.UnitysReceiverSuffix,
         };
 
         /// <summary>
@@ -184,7 +174,7 @@ namespace Puzzle.Client.EditorTools
             }
 
             ManifestBackupRules.RequireIn(manifest);
-            Debug.Log($"Android build: Android's backup keeps {ManifestBackupRules.PlayerPrefsFile(PackageId)} and {string.Join(", ", ManifestBackupRules.GameFiles)}, nothing else.");
+            Debug.Log($"Android build: Android's backup keeps {ManifestBackupRules.PlayerPrefsFile(GameIdentity.ApplicationId)} and {string.Join(", ", ManifestBackupRules.GameFiles)}, nothing else.");
         }
 
         /// <summary>The game's Play Games project as the plugin's settings file holds it (unity/Assets/Resources/PlayGamesSettings.asset); not set up where there is none.</summary>
@@ -271,9 +261,9 @@ namespace Puzzle.Client.EditorTools
         /// </summary>
         internal static void ApplyPlayerSettings()
         {
-            PlayerSettings.companyName = CompanyName;
-            PlayerSettings.productName = ProductName;
-            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, PackageId);
+            PlayerSettings.companyName = GameIdentity.CompanyName;
+            PlayerSettings.productName = GameIdentity.ProductName;
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, GameIdentity.ApplicationId);
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel36;
@@ -331,7 +321,7 @@ namespace Puzzle.Client.EditorTools
             PlayGamesProject playGames = AndroidBuild.PlayGamesOfThisProject();
             string named = playGames switch
             {
-                PlayGamesProject.SetUp project => ManifestPlayGamesStart.StartWithTheSwitch(PlayGamesProject.Declare(withdrawn, project), AndroidBuild.PackageId),
+                PlayGamesProject.SetUp project => ManifestPlayGamesStart.StartWithTheSwitch(PlayGamesProject.Declare(withdrawn, project), GameIdentity.ApplicationId),
                 PlayGamesProject.NotSetUp _ => withdrawn,
                 PlayGamesProject.Refused refused => throw new InvalidOperationException($"Android build: the Play Games settings are refused: {refused.Why}"),
                 _ => throw new ArgumentOutOfRangeException(nameof(playGames), playGames, "A state of the Play Games settings the manifest step does not know."),
@@ -357,8 +347,8 @@ namespace Puzzle.Client.EditorTools
         private static void WriteTheBackupRules(string folder)
         {
             Directory.CreateDirectory(folder);
-            File.WriteAllText(Path.Combine(folder, ManifestBackupRules.FullBackupContentResource + ".xml"), ManifestBackupRules.FullBackupContent(AndroidBuild.PackageId));
-            File.WriteAllText(Path.Combine(folder, ManifestBackupRules.DataExtractionRulesResource + ".xml"), ManifestBackupRules.DataExtractionRules(AndroidBuild.PackageId));
+            File.WriteAllText(Path.Combine(folder, ManifestBackupRules.FullBackupContentResource + ".xml"), ManifestBackupRules.FullBackupContent(GameIdentity.ApplicationId));
+            File.WriteAllText(Path.Combine(folder, ManifestBackupRules.DataExtractionRulesResource + ".xml"), ManifestBackupRules.DataExtractionRules(GameIdentity.ApplicationId));
             Debug.Log($"Android build: the backup rules are written to {folder}.");
         }
     }

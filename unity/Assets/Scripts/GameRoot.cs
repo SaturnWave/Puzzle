@@ -631,7 +631,9 @@ namespace Puzzle.Client
         /// <summary>
         /// Android reports its back button and its back gesture as the Escape key; on a desktop it is that key
         /// itself. The game never closes on it alone: in the hall and on the entry page, where there is no way further
-        /// back, it asks first whether to close the game. iOS has no way back of the kind, and never asks.
+        /// back, it asks first whether to close the game. An iPhone or iPad has neither, and needs neither, and never
+        /// asks: every card has its cross, a level its pause disc, a jigsaw its back button, a painting hung forward
+        /// goes back at a touch, and the bar at the foot leads to the hall.
         /// </summary>
         private static void ReadTheWayBack(ITouchable session)
         {
