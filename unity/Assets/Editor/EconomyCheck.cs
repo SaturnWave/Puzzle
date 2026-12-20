@@ -73,9 +73,9 @@ namespace Puzzle.Client.EditorTools
         }
 
         private static string Summary(EconomyRules rules) =>
-            $"{rules.Lives}; {rules.Win.PerMoveLeft} coins a move left; extra moves for {rules.ExtraMoves.Price} coins or one of {rules.ExtraMoves.FreeAdsPerDay} ads a day; "
+            $"{rules.Lives}; {rules.Win.PerMoveLeft} coins a move left; extra moves for {rules.ExtraMoves.Price} coins{(rules.ExtraMoves.FreeAdsPerDay > 0 ? $" or one of {rules.ExtraMoves.FreeAdsPerDay} ads a day" : " and for no ad")}; "
             + $"{rules.StartBoosters.PerAttempt} start boosters an attempt; a new player holds {rules.StartingWallet}; "
-            + $"{rules.Shop.BoosterSets.Count} sets and {rules.Shop.CoinPacks.Count} coin packs in the shop, {rules.Shop.AdForCoins.Coins} coins for one of {rules.Shop.AdForCoins.PerDay} ads a day; "
+            + $"{rules.Shop.BoosterSets.Count} sets and {rules.Shop.CoinPacks.Count} coin packs in the shop, {(rules.Shop.AdForCoins.PerDay > 0 ? $"{rules.Shop.AdForCoins.Coins} coins for one of {rules.Shop.AdForCoins.PerDay} ads a day" : "no coins for an ad")}; "
             + $"ads are {rules.Ads}";
     }
 }

@@ -50,6 +50,8 @@ public class EconomySettingsTests
         Assert.True(Shipped("one-life.json").Lives.Max.CompareTo(standard.Lives.Max) < 0);
         Assert.True(Shipped("life-every-16-hours.json").Lives.PerLife > standard.Lives.PerLife);
         Assert.True(Shipped("extra-moves-1800.json").ExtraMovesOffer.Price > standard.ExtraMovesOffer.Price);
+        Assert.True(standard.ExtraMovesOffer.FreeAdsPerDay > 0);
+        Assert.Equal(0, Shipped("no-ads.json").ExtraMovesOffer.FreeAdsPerDay);
         EconomySettings noGift = Shipped("no-welcome-gift.json");
         Assert.Equal(Coins.None, noGift.Start.Coins);
         Assert.All(noGift.Start.Boosters.Values, count => Assert.Equal(0, count));
@@ -224,7 +226,7 @@ public class EconomySettingsTests
     [InlineData("""{ "shop": { "boosterSets": { "starter": { "boosters": { "shuffle": 0 } } } } }""", "shop.boosterSets.starter.boosters.shuffle 0 must be at least 1")]
     [InlineData("""{ "shop": { "boosterSets": { "none": { "priceCoins": 10, "boosters": {} } } } }""", "shop.boosterSets.none.boosters is empty")]
     [InlineData("""{ "shop": { "adForCoins": { "perDay": -1 } } }""", "shop.adForCoins.perDay -1 must be at least 0")]
-    [InlineData("""{ "build": { "ads": "live" } }""", "build.ads is 'live'")]
+    [InlineData("""{ "build": { "ads": "live" } }""", "build.ads is 'live'; a build shows no ad ('none') or a card that stands in for one ('simulated')")]
     [InlineData("""{ "build": { "realMoneyPurchases": "live" } }""", "build.realMoneyPurchases is 'live'; a build sells nothing for money ('notAvailable'), sells the store's products")]
     public void Settings_that_contradict_themselves_are_refused(string change, string expectedInTheMessage) =>
         Assert.Contains(expectedInTheMessage, Refused(change).Message);
@@ -301,6 +303,7 @@ public class EconomySettingsTests
         Assert.Equal(3, game.BoosterSets["master"].Boosters[BoosterKind.HitColumn]);
         Assert.Equal((new Coins(50), 3), (game.CoinsForAnAd, game.AdsForCoinsPerDay));
         Assert.Equal((AdsInTheBuild.Simulated, RealMoneyInTheBuild.NotAvailable), (game.Ads, game.RealMoneyPurchases));
+        Assert.Equal(AdsInTheBuild.None, EconomySupport.Settings("""{ "build": { "ads": "none" } }""").Game.Ads);
         Assert.Equal(RealMoneyInTheBuild.ThroughTheStore, EconomySupport.Settings("""{ "build": { "realMoneyPurchases": "store" } }""").Game.RealMoneyPurchases);
         Assert.Equal(RealMoneyInTheBuild.ComingSoon, EconomySupport.Settings("""{ "build": { "realMoneyPurchases": "comingSoon" } }""").Game.RealMoneyPurchases);
 

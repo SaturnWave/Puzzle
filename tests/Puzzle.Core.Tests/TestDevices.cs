@@ -9,8 +9,8 @@ namespace Puzzle.Core.Tests;
 
 /// <summary>
 /// A phone as the settings card and the cards it opens see it (<c>DeviceView</c>): the default settings, the id
-/// "6f1c0e9a…", the game's version 1.0, the store build that sells nothing yet, Turkish, and the account the test gives
-/// (no cloud when none).
+/// "6f1c0e9a…", the game's version 1.0, the store build that shows no ads and sells nothing yet, Turkish, and the
+/// account the test gives (no cloud when none).
 /// </summary>
 internal static class TestDevices
 {
@@ -21,7 +21,7 @@ internal static class TestDevices
 
     public static DeviceView Phone(AccountView? account = null) => new(
         DeviceSettings.Default, DeviceAbilities.OfThisBuild.Settings, PhoneId, "1.0", ContentVersion.First,
-        recordsKept: 0, recordsFile: null, AdSource.Simulated, RealMoneySales.ComingSoon, Language.Turkish,
+        recordsKept: 0, recordsFile: null, AdSource.None, RealMoneySales.ComingSoon, Language.Turkish,
         new[] { new LanguageOffer(Language.Turkish, "Türkçe") }, account);
 
     /// <summary>The cloud's view of an account of this phone: signed in to <see cref="CloudPlayer"/>, or not yet signed in, the switch on or off.</summary>

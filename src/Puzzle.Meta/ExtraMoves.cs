@@ -4,15 +4,16 @@ namespace Puzzle.Meta
 {
     /// <summary>
     /// What the extra moves would cost a player right now, by each way of paying: what the card of a level that ran
-    /// out of moves shows on its two buttons. It is a reading of the wallet and promises nothing; paying asks the
-    /// rule again (<see cref="ExtraMovesRules"/>).
+    /// out of moves shows on its buttons, one for the coins and, where the game offers ads, one for an ad. It is a
+    /// reading of the wallet and promises nothing; paying asks the rule again (<see cref="ExtraMovesRules"/>).
     /// </summary>
     public sealed class ExtraMovesTerms : IEquatable<ExtraMovesTerms>
     {
-        internal ExtraMovesTerms(Coins price, Coins missing, int freeAdsLeftToday)
+        internal ExtraMovesTerms(Coins price, Coins missing, bool offersAds, int freeAdsLeftToday)
         {
             Price = price;
             Missing = missing;
+            OffersAds = offersAds;
             FreeAdsLeftToday = freeAdsLeftToday;
         }
 
@@ -24,19 +25,24 @@ namespace Puzzle.Meta
 
         public bool CoinsCoverIt => Missing.IsNone;
 
+        /// <summary>True when an ad is a way to pay at all, on this day or another; false in a game that offers none.</summary>
+        public bool OffersAds { get; }
+
         /// <summary>How many more times today an ad pays for the extra moves.</summary>
         public int FreeAdsLeftToday { get; }
 
         public bool AnAdPaysToday => FreeAdsLeftToday > 0;
 
         public bool Equals(ExtraMovesTerms? other) =>
-            other is not null && Price == other.Price && Missing == other.Missing && FreeAdsLeftToday == other.FreeAdsLeftToday;
+            other is not null && Price == other.Price && Missing == other.Missing
+            && OffersAds == other.OffersAds && FreeAdsLeftToday == other.FreeAdsLeftToday;
 
         public override bool Equals(object? obj) => Equals(obj as ExtraMovesTerms);
 
-        public override int GetHashCode() => HashCode.Combine(Price, Missing, FreeAdsLeftToday);
+        public override int GetHashCode() => HashCode.Combine(Price, Missing, OffersAds, FreeAdsLeftToday);
 
-        public override string ToString() => $"{Price} coins ({Missing} missing) or an ad ({FreeAdsLeftToday} left today)";
+        public override string ToString() =>
+            $"{Price} coins ({Missing} missing)" + (OffersAds ? $" or an ad ({FreeAdsLeftToday} left today)" : ", no ad");
     }
 
     /// <summary>
@@ -58,13 +64,13 @@ namespace Puzzle.Meta
             Price = price;
         }
 
-        /// <summary>The offer costs an ad this many times a calendar day.</summary>
+        /// <summary>The offer costs an ad this many times a calendar day; 0 where no ad ever pays for it.</summary>
         public int FreeAdsPerDay { get; }
 
         public Coins Price { get; }
 
         public ExtraMovesTerms TermsFor(Wallet wallet, DayStamp today) =>
-            new ExtraMovesTerms(Price, wallet.Coins.ShortOf(Price), FreeAdsLeft(wallet, today));
+            new ExtraMovesTerms(Price, wallet.Coins.ShortOf(Price), offersAds: FreeAdsPerDay > 0, FreeAdsLeft(wallet, today));
 
         /// <summary>The extra moves paid with coins: <see cref="Purchase.Bought"/> or <see cref="Purchase.NotEnoughCoins"/>.</summary>
         public Purchase PaidWithCoins(Wallet wallet) => Purchase.For(Price, wallet, paid => paid);

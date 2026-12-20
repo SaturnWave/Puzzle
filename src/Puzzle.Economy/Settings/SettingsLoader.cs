@@ -39,6 +39,7 @@ public static class SettingsLoader
     private const string ExtendsField = "extends";
     private const string NameField = "name";
     private const string SimulatedAdsWord = "simulated";
+    private const string NoAdsWord = "none";
     private const string NoRealMoneyWord = "notAvailable";
     private const string StoreWord = "store";
     private const string ComingSoonWord = "comingSoon";
@@ -389,9 +390,12 @@ public static class SettingsLoader
                     .ToDictionary(set => set.Key, set => BoosterSetOf(set.Value, $"shop.boosterSets.{set.Key}")),
                 CoinsForAnAd = CoinsOf(file.Shop.AdForCoins.Coins, "shop.adForCoins.coins"),
                 AdsForCoinsPerDay = AtLeast(file.Shop.AdForCoins.PerDay, 0, "shop.adForCoins.perDay"),
-                Ads = file.Build.Ads == SimulatedAdsWord
-                    ? AdsInTheBuild.Simulated
-                    : throw Invalid($"build.ads is '{file.Build.Ads}'; the only way a build shows an ad is '{SimulatedAdsWord}'"),
+                Ads = file.Build.Ads switch
+                {
+                    SimulatedAdsWord => AdsInTheBuild.Simulated,
+                    NoAdsWord => AdsInTheBuild.None,
+                    _ => throw Invalid($"build.ads is '{file.Build.Ads}'; a build shows no ad ('{NoAdsWord}') or a card that stands in for one ('{SimulatedAdsWord}')"),
+                },
                 RealMoneyPurchases = file.Build.RealMoneyPurchases switch
                 {
                     NoRealMoneyWord => RealMoneyInTheBuild.NotAvailable,

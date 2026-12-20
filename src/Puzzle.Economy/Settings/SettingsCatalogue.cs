@@ -118,7 +118,7 @@ public static class SettingsCatalogue
         new("shop.boosterSets.*.boosters.*", Boosters, Provenance.Placeholder, SettingUse.GameOnly),
         new("shop.adForCoins.coins", Coins, Provenance.Decided, SettingUse.GameOnly),
         new("shop.adForCoins.perDay", AdsADay, Provenance.Placeholder, SettingUse.GameOnly),
-        new("build.ads", "how an ad is shown", Provenance.Proposed, SettingUse.GameOnly),
+        new("build.ads", "how an ad is shown", Provenance.Decided, SettingUse.GameOnly),
         new("build.realMoneyPurchases", "what is sold for money", Provenance.Decided, SettingUse.GameOnly),
 
         // What the game sells for real money (the owner's products of 2026-10-24). The prices, the once and the level

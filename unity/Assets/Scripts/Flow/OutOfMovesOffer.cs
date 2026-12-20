@@ -48,8 +48,8 @@ namespace Puzzle.Client.Flow
     /// The offer of five more moves to a game that ran out of them (docs/GAME_DESIGN.md §19): to whom it is made, and
     /// what a press on its card leads to. It is made once in an attempt, the first time the moves run out with goals
     /// open: never after a win, never to a game that ended with no move possible, never once the moves were taken. It
-    /// costs what the economy's rules say (Puzzle.Meta's ExtraMovesRules), always the same, coins or one of the day's
-    /// free ads; no help is added after a payment. The engine is asked first (Game.TryTakeExtraMoves), and the payment
+    /// costs what the economy's rules say (Puzzle.Meta's ExtraMovesRules), always the same, coins or, where the game
+    /// offers ads, one of the day's free ads; no help is added after a payment. The engine is asked first (Game.TryTakeExtraMoves), and the payment
     /// is reported only when it gave the moves; the attempt's ledger then charges the coins or counts the ad. No Unity
     /// dependency, so the repository's tests compile it too.
     /// </summary>

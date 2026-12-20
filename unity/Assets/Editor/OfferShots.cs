@@ -24,8 +24,9 @@ namespace Puzzle.Client.EditorTools
     /// <summary>
     /// Pictures of the offer of five more moves, with no game running, on stages of rehearsed games (RehearsedGame)
     /// that run out of moves as late as they can with every goal still open: levels of one, two and three goals, each
-    /// for a player whose coins cover the price and who has the day's free ads, and for one whose coins fall short
-    /// and whose ads are used up; on the level of one goal also the card that stands in for an ad as it begins and as
+    /// for a player whose coins cover the price and for one whose coins fall short, in the game as it is packed; and
+    /// for the same two in a build that shows the stand-in ads (StoryStudio.EconomyWithAds), the first with the day's
+    /// free ads and the second with none left. On the level of one goal also the card that stands in for an ad as it begins and as
     /// it ends, the five moves counted up and the board going on, and the card of the loss for good after "Vazgeç";
     /// and the card of a board no shuffle brings back, whose moves were refused. Pictures go to
     /// out/unity/shots/offer-...-SIZE.png, with one sheet of a size's pictures; in another language than Turkish
@@ -98,12 +99,17 @@ namespace Puzzle.Client.EditorTools
         private static int WholeNumber(string text) =>
             int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out int number) ? number : throw new ArgumentException($"\"{text}\" is not a whole number.");
 
-        /// <summary>The wallets the offer is pictured for: one whose coins cover the price with every ad of the day, one short of the price with none.</summary>
-        private static IEnumerable<(string Name, Wallet Wallet)> Wallets()
+        /// <summary>The wallet whose coins cover the price, with every ad of the day still to watch.</summary>
+        private static Wallet Rich => StoryStudio.CanvasPlayersWallet.WithCoins(new Coins(1250));
+
+        /// <summary>The offers pictured: to the wallet whose coins cover the price and to one short of it, in the game as it is packed and in a build that shows ads, where the second has none left today.</summary>
+        private static IEnumerable<(string Name, Wallet Wallet, EconomyRules Economy)> Offers()
         {
-            Wallet start = StoryStudio.CanvasPlayersWallet;
-            yield return ("coins-ads", start.WithCoins(new Coins(1250)));
-            yield return ("short-noads", start.WithCoins(new Coins(100)).WithAds(new AdsWatched(DayStamp.Of(StoryStudio.Clock.Now), forExtraMoves: 3, forCoins: 0)));
+            Wallet poor = StoryStudio.CanvasPlayersWallet.WithCoins(new Coins(100));
+            yield return ("coins", Rich, StoryStudio.Economy);
+            yield return ("short", poor, StoryStudio.Economy);
+            yield return ("coins-ads", Rich, StoryStudio.EconomyWithAds);
+            yield return ("short-noads", poor.WithAds(new AdsWatched(DayStamp.Of(StoryStudio.Clock.Now), forExtraMoves: 3, forCoins: 0)), StoryStudio.EconomyWithAds);
         }
 
         /// <summary>What the pictures of one screen are made with.</summary>
@@ -124,14 +130,14 @@ namespace Puzzle.Client.EditorTools
                 _sheet = sheet;
             }
 
-            /// <summary>The offer on a level, at rest, for each of the wallets.</summary>
+            /// <summary>The offers on a level, at rest.</summary>
             /// <returns>How many pictures were taken.</returns>
             public int ShootTheOffers(RehearsedGame rehearsed)
             {
                 int pictures = 0;
-                foreach ((string name, Wallet wallet) in Wallets())
+                foreach ((string name, Wallet wallet, EconomyRules economy) in Offers())
                 {
-                    using OfferScene scene = OutOfMoves(rehearsed, wallet);
+                    using OfferScene scene = OutOfMoves(rehearsed, wallet, economy);
                     Shoot(scene.Stage, $"offer-L{rehearsed.Level.Id.Value:D4}-g{rehearsed.Level.Goals.Count}-{name}");
                     pictures++;
                 }
@@ -146,8 +152,7 @@ namespace Puzzle.Client.EditorTools
             public int ShootTheWayOn(RehearsedGame rehearsed)
             {
                 string level = $"L{rehearsed.Level.Id.Value:D4}";
-                (string _, Wallet rich) = Wallets().First();
-                using (OfferScene scene = OutOfMoves(rehearsed, rich))
+                using (OfferScene scene = OutOfMoves(rehearsed, Rich, StoryStudio.EconomyWithAds))
                 {
                     GameStage stage = scene.Stage;
                     ThroughTheStage.Press(stage, stage.TakeTheMovesForAnAdPixel, "the offer's Reklam izle");
@@ -167,7 +172,7 @@ namespace Puzzle.Client.EditorTools
                     Shoot(stage, $"offer-{level}-board-goes-on");
                 }
 
-                using (OfferScene scene = OutOfMoves(rehearsed, rich))
+                using (OfferScene scene = OutOfMoves(rehearsed, Rich, StoryStudio.Economy))
                 {
                     GameStage stage = scene.Stage;
                     ThroughTheStage.Press(stage, stage.GiveUpPixel, "the offer's Vazgeç");
@@ -199,16 +204,16 @@ namespace Puzzle.Client.EditorTools
 
             /// <summary>
             /// A stage of the rehearsed game started with as many moves as it can have and still lose with every goal
-            /// open, its last move played and the offer at rest, told the wallet.
+            /// open, its last move played and the offer at rest, told the wallet and the terms an economy gives it.
             /// </summary>
             /// <exception cref="InvalidOperationException">No such loss exists, or the offer did not come.</exception>
-            private OfferScene OutOfMoves(RehearsedGame rehearsed, Wallet wallet)
+            private OfferScene OutOfMoves(RehearsedGame rehearsed, Wallet wallet, EconomyRules economy)
             {
                 EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
                 int moves = LatestLossWithEveryGoalOpen(rehearsed);
                 var effectArt = EffectArt.Paint();
                 GameStage stage = FinaleStory.OpenAtRest(rehearsed.BeforeItsDecidingMoveWith(moves), _art, effectArt, _paintings, _screen, _brief);
-                stage.Tell(WalletView.Of(wallet, StoryStudio.Economy.Lives, StoryStudio.Clock.Now), StoryStudio.ExtraMovesFor(wallet));
+                stage.Tell(WalletView.Of(wallet, economy.Lives, StoryStudio.Clock.Now), StoryStudio.ExtraMovesFor(wallet, economy));
                 if (!stage.TryPlay(rehearsed.DecidingMoveWith(moves)) || !OutOfMovesOffer.IsMadeIn(stage.Game))
                 {
                     stage.Dispose();

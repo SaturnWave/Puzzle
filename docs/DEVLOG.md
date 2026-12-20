@@ -4,7 +4,7 @@ Her oturumun kararları, bulguları ve değişiklikleri. En yeni kayıt en üstt
 
 ---
 
-## 2026-12-20 · Oturum 43 — Kapalı test tamamlandı, üretim başvurusu gönderildi, tek ana dal
+## 2026-12-20 · Oturum 43 — Kapalı test tamamlandı, üretim başvurusu gönderildi, tek ana dal, reklamsız versionCode 4
 
 - Sahip: "check the testing has completed or not if it is we are gonna do a release" (Museum Puzzle).
 - **Play Console (yalnız bakıldı):** Google'ın üç koşulu da işaretli: kapalı test yayında, en az 12 testçi katıldı, test en az 12 testçiyle 14 gün sürdü. "Apply for production" açık, Production kanalı "Inactive". Başvuru formu açılıp okundu; hiçbir şey yazılmadı, hiçbir şey gönderilmedi.
@@ -29,8 +29,20 @@ Her oturumun kararları, bulguları ve değişiklikleri. En yeni kayıt en üstt
   - Telefonda fark etmesi beklenen bir şey yok: Android'in titreşimi ve dil okuması aynı kod, yalnız iPhone'unkinin yanına taşındı. vc4'ün telefon turu ikisine de bakar.
   - Birleşen kodun denetimi (c1fd77b): 6.207 + 18 .NET testi, sunucunun 83 testi ve betiklerin 22 testi geçti. Oyunun ve Editor araçlarının kodu, Unity'nin kendi derleyicisiyle Android ve iOS için hatasız derlendi.
   - **Bilinen:** birleşen koddan iOS paketi (Xcode çıktısı) alınmadı; 26 Ekim'den sonraki sunucu, hesap ve Play Games kodu iPhone'da hiç çalışmadı. iOS işi açıldığında ilk adım bu.
-- Graphify bilgi ağı birleşen kodla yenilendi (21.840 düğüm, 70.147 bağ).
-- **Sıradaki:** reklamsız derleme seçeneği, vc4'ün paketi, PLAY_RELEASE 10 ve testçiler.
+- Graphify bilgi ağı birleşen kodla, sonra versionCode 4'ün koduyla yenilendi (21.966 düğüm, 70.193 bağ).
+- **Reklamsız sürüm (versionCode 4'ün kodu):** tasarım §23, "Reklamsız sürüm".
+  - `economy/default.json`: `build.ads` artık `"none"`. Kurallar günün reklam haklarını 0 okur; dosyadaki sayılar gerçek reklamları bekler.
+  - Teklif kartında yeşil "+5 hamle" tek başına, ortada. Mağazada "ÜCRETSİZ" şeridi yok. Paketin, yetmeyen setin ve Ayarlar'ın üç yazısı reklamsız hâliyle, 13 dilde.
+  - Mağaza paketi canlandırma reklamıyla derlenmez (`PlayBundle`; dayanağı PLAY_RELEASE 1).
+  - Editor'un denetimleri gönderilen ayarla koşuyor; reklamlı teklif ve mağaza canlandırmalı derlemede ayrıca deneniyor.
+- **Simülatör, reklamlı → reklamsız (4.000 oyuncu):** ortalama oyuncu 100. bölüme yine 8. günde, 300.'ye 25 yerine 27., 1000.'ye 90 yerine 98. günde gelir. İlk 100 bölümde istediği "+5"in ödeyebildiği kısmı 14'ten 5'e iner, 11'i karşılanmaz; kesesi ortanca 4.004 yerine 612 altın. Denge politikasının 8. kuralı (kese 2–8 "+5") reklamlar gelene kadar tutmuyor (tasarım §25).
+- **Denetim (kod):** 6.229 + 18 .NET testi, sunucunun 83 testi ve betiklerin 22 testi geçti; istemci ve Editor araçları Android ve iOS için hatasız derlendi. Sunucunun yeniden yüklenmesi gerekmiyor: ayar paketinden yalnız mağazanın ürünlerini kullanıyor ve onlar değişmedi (pakette tek fark `build.ads`).
+- **Denetim (Unity):** 19 denetimin hepsi versionCode 4'ün kodunda geçti. İlk koşuda üçü kaldı: `AttemptLogCheck`, `ConsentCheck` ve `PurchaseCheck`. Oyun doğruydu, denetimler eskiydi; ikisi 2 Kasım'dan ("Yakında" paketleri), biri 25 Ekim'den beri, ve üç mağaza paketi onlarsız derlenmişti. Düzeltildiler, üçü de geçti.
+  - Ders H10 ve kural 9. Yeni araç `tools/unity/Invoke-UnityChecks.ps1` bütün denetimleri sırayla koşar; PLAY_RELEASE 10'un 1. adımı artık bunu ister.
+  - Satın alma hikâyeleri aynı ayarın satan derlemesiyle oynuyor (`StoryStudio.EconomyThatSells`); mağaza yürüyüşü gönderilen ayarda "Yakında" kartını deniyor.
+- **Görüntüler:** teklif kartı beş ekran boyunda ve dört dilde (tr, en, ru, ja), mağaza ve Ayarlar beş boyda, 40 ekran yürüyüşü telefonda ve katlanırın içinde alındı ve bakıldı. Tek düğme ortada, sönükken nedeni okunuyor; mağaza şeritsiz de ortalı; hiçbir kart reklamdan söz etmiyor. Yazı taşması yok: kenarı geçen 65 satırın hepsi sayfa kayarken alınan karelerde, önceki yürüyüşlerdeki gibi.
+- **Telefon testleri:** T599–T602 (F35) eklendi; T597 ve T598 ile birlikte vc4'ün yükleme kapısı.
+- **Sıradaki:** vc4'ün paketi, PLAY_RELEASE 10 ve testçiler. Herkese açmadan önce sahibe bir daha sorulur.
 
 ## 2026-12-06 · Oturum 42 — Kapalı test: testçiler katıldı
 

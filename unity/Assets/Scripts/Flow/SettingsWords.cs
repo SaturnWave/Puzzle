@@ -113,15 +113,16 @@ namespace Puzzle.Client.Flow
         /// <summary>
         /// The line under the foot that says what kind of build this is, from the build's marks in the economy's
         /// settings: "Test sürümü · reklamlar canlandırma, satın alma kapalı" for the stand-in build, which sells nothing
-        /// for money; "Bu sürüm · reklamlar canlandırma, satın alma mağazadan" for a build that sells through the
-        /// platform's store, which is no test build; "Bu sürüm · reklamlar canlandırma, satın alma kapalı" for a store
-        /// build that sells nothing yet. A build with real ads must say so here before it can be made.
+        /// for money; "Bu sürüm · reklam yok, satın alma mağazadan" for a build that sells through the platform's
+        /// store, which is no test build; "Bu sürüm · reklam yok, satın alma kapalı" for a store build that sells
+        /// nothing yet. A build with real ads must say so here before it can be made.
         /// </summary>
         public static string BuildLine(AdSource ads, RealMoneySales realMoney)
         {
             string adsAre = ads switch
             {
                 AdSource.Simulated => Speech.Say(WordId.BuildAdsSimulated),
+                AdSource.None => Speech.Say(WordId.BuildNoAds),
                 _ => throw new ArgumentOutOfRangeException(nameof(ads), ads, "A source of ads the settings card cannot name."),
             };
             return realMoney switch

@@ -71,7 +71,7 @@ namespace Puzzle.Client.EditorTools
         /// <summary>The shop's prices, the starter pack bought, every pack, a cancel, a refusal, a payment that waits, the starter pack again.</summary>
         private static int WalkThePurchases(PlayerProgress before, ScreenShape screen, Studio studio)
         {
-            EconomyRules rules = StoryStudio.Economy;
+            EconomyRules rules = StoryStudio.EconomyThatSells;
             StoreCatalogue catalogue = rules.Shop.Store;
             var store = ScriptedStore.AtUsPrices(catalogue, Application.identifier, offersRestore: false);
             var kept = new ProgressInMemory(before);
@@ -155,7 +155,7 @@ namespace Puzzle.Client.EditorTools
         private static int WalkAPurchaseCutShort(PlayerProgress before, ScreenShape screen, Studio studio, Saving saving)
         {
             int pictures;
-            StoreCatalogue catalogue = StoryStudio.Economy.Shop.Store;
+            StoreCatalogue catalogue = StoryStudio.EconomyThatSells.Shop.Store;
             StoreProduct chest = catalogue.CoinPacks[catalogue.CoinPacks.Count - 2];
             StoreProduct treasure = catalogue.CoinPacks[catalogue.CoinPacks.Count - 1];
             var store = ScriptedStore.AtUsPrices(catalogue, Application.identifier, offersRestore: false);
@@ -205,7 +205,7 @@ namespace Puzzle.Client.EditorTools
         /// <summary>A new install on the App Store asks for its purchases back: the starter pack comes back once, a coin pack never.</summary>
         private static int WalkARestore(PlayerProgress before, ScreenShape screen, Studio studio)
         {
-            StoreCatalogue catalogue = StoryStudio.Economy.Shop.Store;
+            StoreCatalogue catalogue = StoryStudio.EconomyThatSells.Shop.Store;
             StoreProduct starter = catalogue.StarterPack.Product;
             var store = ScriptedStore.AtUsPrices(catalogue, Application.identifier, offersRestore: true);
             store.TellsWhatIsOwnedOnOpening = false;
@@ -252,8 +252,8 @@ namespace Puzzle.Client.EditorTools
         /// </summary>
         private static int WalkAGivingBack(PlayerProgress before, ScreenShape screen, Studio studio)
         {
-            StoreProduct starter = StoryStudio.Economy.Shop.Store.StarterPack.Product;
-            var store = ScriptedStore.AtUsPrices(StoryStudio.Economy.Shop.Store, Application.identifier, offersRestore: false);
+            StoreProduct starter = StoryStudio.EconomyThatSells.Shop.Store.StarterPack.Product;
+            var store = ScriptedStore.AtUsPrices(StoryStudio.EconomyThatSells.Shop.Store, Application.identifier, offersRestore: false);
             using (GameSession firstPhone = SessionOverAStore(studio, new ProgressInMemory(before), store, screen))
             {
                 firstPhone.Advance(StoryStudio.FrameSeconds);
@@ -284,7 +284,7 @@ namespace Puzzle.Client.EditorTools
         private static int WalkAStoreThatIsNotThere(PlayerProgress before, ScreenShape screen, Studio studio)
         {
             int pictures = 0;
-            StoreCatalogue catalogue = StoryStudio.Economy.Shop.Store;
+            StoreCatalogue catalogue = StoryStudio.EconomyThatSells.Shop.Store;
             var unreachable = new ScriptedStore(prices: null, offersRestore: false);
             using (GameSession session = SessionOverAStore(studio, new ProgressInMemory(before), unreachable, screen))
             {
@@ -328,7 +328,7 @@ namespace Puzzle.Client.EditorTools
         /// </summary>
         private static int WalkASilentSheet(PlayerProgress before, ScreenShape screen, Studio studio)
         {
-            StoreCatalogue catalogue = StoryStudio.Economy.Shop.Store;
+            StoreCatalogue catalogue = StoryStudio.EconomyThatSells.Shop.Store;
             StoreProduct bag = catalogue.CoinPacks[1]; // the pouch's place holds the starter pack on this level
             var store = ScriptedStore.AtUsPrices(catalogue, Application.identifier, offersRestore: false);
             store.NextAnswer = ScriptedAnswer.Silence;
@@ -385,7 +385,7 @@ namespace Puzzle.Client.EditorTools
         /// </summary>
         private static int WalkARunThatCannotSave(PlayerProgress before, ScreenShape screen, Studio studio)
         {
-            StoreCatalogue catalogue = StoryStudio.Economy.Shop.Store;
+            StoreCatalogue catalogue = StoryStudio.EconomyThatSells.Shop.Store;
             var store = ScriptedStore.AtUsPrices(catalogue, Application.identifier, offersRestore: false);
             store.Buy(new StoreListing(catalogue.CoinPacks[1], Application.identifier), buyer: null); // an earlier run's payment, never taken
             var forThisRunOnly = ProgressInMemory.ForThisRunOnly(before);
@@ -460,10 +460,10 @@ namespace Puzzle.Client.EditorTools
                 $"{what}: the payment is not confirmed, or was confirmed without the saved progress holding it");
         }
 
-        /// <summary>The game's own session in the hall over a store, kept by the progress store given, laid out for a screen.</summary>
+        /// <summary>The game's own session in the hall, in a build that sells, over a store, kept by the progress store given, laid out for a screen.</summary>
         private static GameSession SessionOverAStore(Studio studio, IProgressStore kept, IStore store, ScreenShape screen) =>
             new GameSession(
-                studio.Levels, studio.Art, studio.Paintings, StoryStudio.Economy, StoryStudio.Clock, kept, StoryStudio.AttemptsKeptInMemory(),
+                studio.Levels, studio.Art, studio.Paintings, StoryStudio.EconomyThatSells, StoryStudio.Clock, kept, StoryStudio.AttemptsKeptInMemory(),
                 new SettingsInMemory(DeviceSettings.Default), DeviceAbilities.OfThisBuild, CuePlayer.Silent, store, screen, SessionOpening.InTheMuseum);
 
         /// <summary>A progress store whose save says it held and keeps nothing: a broken delivery, which the walks must catch.</summary>

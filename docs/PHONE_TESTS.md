@@ -32,7 +32,7 @@ Bu belge iki şeyi tek yerde tutar: **bilinen açıklar** (bildiğimiz ama henü
 | A05 | 10 sütunlu tahtada hücre yaklaşık 36 pt; önerilen 44 pt dokunma hedefinin altında. | §2, §22 | Orta: yanlış dokunuş | T10 |
 | A06 | Bantlı bir parça, bandının çıktığı gösterilmeden hareket edebiliyor. | Oturum 20 | Düşük, görsel | Kullanıcının ayrı oturumunda ele alınıyor; sonucu henüz bu dalda yok |
 | A07 | Booster'lı bir deneme kayıttan birebir yeniden oynatılamıyordu. **Kapandı (2026-10-14, aşama 3):** eylemler sırasıyla kaydediliyor ve yeniden oynatılıyor. | §18 | — | Kapandı; telefonda T81–T84 |
-| A08 | Reklamlar yalnızca canlandırma; gerçek para paketleri satışta değil. | §23 | Bilinçli | Yayın hazırlığında |
+| A08 | Gerçek reklam yok, gerçek para paketleri satışta değil. versionCode 4'ten beri mağaza derlemesinde reklam düğmesi de yok; canlandırma kartı yalnız test derlemesinde. | §23 | Bilinçli | İlk güncelleme (sahibin kararı, 2026-12-20) |
 | A09 | Bölüm içi dört booster'ın etkisi ölçülmedi; fiyatları yer tutucu. Hoş geldin hediyesinin 12 bölüm içi booster'ı simülasyonda etkisiz sayılıyor. | §25 | Orta | Bot kuralı yazılınca |
 | A10 | Ses ve titreşim yoktu. **Kapandı (2026-10-16, aşama 14):** yer tutucu sesler ve kısa titreşim tıkları; müzik yok. | §23 | — | T190–T201 |
 | A11 | Bölüm geçişinde duvar, plaketler ve çerçeve yeniden kuruluyor; süresi telefonda ölçülmedi. | Oturum 16 | Düşük | T15 |
@@ -229,6 +229,8 @@ Dosya: `adb shell cat /sdcard/Android/data/com.saturnwave.museumpuzzle/files/pro
 
 ### F6. Hamle bitince (aşama 11)
 
+Reklamlı adımlar (T140'ın "Reklam izle"si, T143, T147) yalnız reklamı canlandırma olan test derlemesinde denenir. Mağaza derlemesinde versionCode 4'ten beri reklam yok: onun testi T599.
+
 | Kod | Test | Adımlar | Beklenen | Ön koşul | Durum |
 |---|---|---|---|---|---|
 | T140 | Teklif kartı | Bir bölümü hedefler kalmışken hamlesi bitene kadar oyna | "Hamle bitti!" kartı: yaldızlı +5, kalan hedeflerin üstünde "Az kaldı!" ya da "Kalan hedefler", 900'lü "+5 hamle", "Reklam izle", "Vazgeç ♥ 1 can gider"; başka hiçbir şey kıpırdamaz | Aşama 11 | Bekliyor |
@@ -245,6 +247,8 @@ Dosya: `adb shell cat /sdcard/Android/data/com.saturnwave.museumpuzzle/files/pro
 | T151 | Kayıtlar | +5 alınan ve vazgeçilen birer denemeden sonra `attempts.jsonl` dosyasının son iki satırını oku (adb) | Deneme başına bir satır, deneme kesin bitince yazılmış; +5'li denemede `"extraMovesBought":true` ve +5 eylemi | Aşama 11 | Bekliyor |
 
 ### F7. Mağaza, hediye ve tablo ödülü (aşama 12)
+
+"ÜCRETSİZ" şeridi (T160, T164, T165, T167, T172) yalnız reklamı canlandırma olan test derlemesinde var. Mağaza derlemesinde versionCode 4'ten beri yok: onun testi T600.
 
 | Kod | Test | Adımlar | Beklenen | Ön koşul | Durum |
 |---|---|---|---|---|---|
@@ -729,14 +733,18 @@ Yükleme kapısı (`docs/PLAY_RELEASE.md` 10, `docs/LESSONS.md` H5–H6). Aşağ
 | T595 | İstatistik Aptabase'e gidiyor | Bir cihazda ilk açılışta "İzin ver", bir bölüm oyna, mağazayı aç. Öteki cihazda "İzin verme". | İzin veren cihazın günlüğünde "turned on", `app_start`, `level_start`, `level_win` ya da `level_lose`, `shop_open`; Aptabase panosunda (AB bölgesi) olaylar görünüyor. İzin vermeyenden hiçbir olay yok. | Aptabase anahtarı derlemede | Kısmen (vc3, 2026-11-04): veri silinmiş açılışta soru çıktı, "Allow"; Aptabase panosunda (AB, Release) 1 oturum, `app_start` ve `shop_open`. Günlükte "turned on" satırı yok. Düzeltilmiş pakette veri silinmiş açılışta "Don't allow" denendi; panoya yeniden bakılamadı, Aptabase sayfası açılmadı |
 | T596 | Dahili testten Play kurulumu | Kablolu kopyayı kaldır. Oyunu dahili test bağlantısından Play ile kur. Aynısını tablette yap. | Play'in kopyası açılıyor (T579). Play Games girişi (T590) ve iki cihazın eşitlemesi (T591) aynı. Günlükte `JNI DETECTED ERROR`, `FATAL` yok. Her cihazdaki kopyanın imza SHA-1'i (`adb pull` + `apksigner verify --print-certs`) Play Games'teki Android kimlik bilgilerinden birinin parmak izi: kullanımdaki `E8:3E…` ya da önceki `C7:DF…` (PLAY_RELEASE 10, 6. adım). | Dahili test kanalı, vc3 yüklü; önceki imza anahtarının kimlik bilgisi yayında | Bekliyor. vc3: sahibin 4 Kasım kararıyla dahili test atlandı; kapalı testin kopyasıyla. Kapalı test 5 Kasım 00:13'te onaylandı; kablolu kopyanın kaldırılması sahibin onayını bekliyor |
 
-### F35. versionCode 4: iki cihaz aynı anda, Ayarlar'dan bağlama (5 Kasım)
+### F35. versionCode 4: iki cihaz aynı anda, Ayarlar'dan bağlama (5 Kasım); reklamsız oyun (20 Aralık)
 
-Yükleme kapısı (`docs/PLAY_RELEASE.md` 10, `docs/LESSONS.md` H9): versionCode 4, T597 ve T598 telefonda ve tablette "Geçti" olmadan yüklenmez. İki cihaz aynı Google hesabıyla. Remote Config (production): `cloud_read_min_hours = 1` (5 Kasım); `cloud_linked_reads_each_session` tanımlı değil, yani açık.
+Yükleme kapısı (`docs/PLAY_RELEASE.md` 10, `docs/LESSONS.md` H9): versionCode 4, T597 ve T598 telefonda ve tablette, T599–T602 telefonda "Geçti" olmadan yüklenmez. T597 ve T598'de iki cihaz aynı Google hesabıyla. Remote Config (production): `cloud_read_min_hours = 1` (5 Kasım); `cloud_linked_reads_each_session` tanımlı değil, yani açık.
 
 | Kod | Test | Adımlar | Beklenen | Ön koşul | Durum |
 |---|---|---|---|---|---|
 | T597 | Ayarlar'dan "Bağlan", hesap başka cihazda | Google hesabı başka cihazda bağlıyken, anonim cihazda Ayarlar → Hesap → "Bağlan". Kartta "Vazgeç", sonra yine Ayarlar → Hesap → "Bağlan", bu kez "Ona geç". | Ayarlar'ın kartları hemen kalkıyor; "Başka bir kayıt var" kartı beklemeden geliyor ve "Geçersen Bölüm X kalır, altınlar toplanır." diyor (X bu cihazın bölümü). Her basışta tek kart. "Ona geç" iki ilerlemeyi birleştiriyor, ileri olan kalıyor, "Kaydın geri geldi" kartı (T592). Kartta "telefon" sözcüğü yok. | T590; SaturnWave/Puzzle#11 | Bekliyor (vc4) |
 | T598 | Arka plandan dönüşte öteki cihazın ilerlemesi | Telefon ve tablet aynı Play Games hesabına bağlı (T591). Telefonda oyunu arka plana al. Tablette bir bölüm kazan, tableti arka plana al. Telefonu geri getir. Sonra tersini dene: telefonda kazan, tablette oyunu kapatıp aç. `adb logcat -s Unity` açık. | Telefon birkaç saniye içinde tabletin bölümünde; "Kaydın geri geldi" kartı geliyor. Dönüş bir bölümün içindeyse bölüm yarıda kalıyor ve salon açılıyor, can gitmiyor. Tablet yeniden açılınca telefonun bölümünde. Hiçbir kazanç iki kez sayılmıyor. Günlükte "the sync for CameBack came to: done: read True". | T591 | Bekliyor (vc4) |
+| T599 | Teklif kartı, reklamsız | 40. bölüm gibi zor bir bölümde, hedefler kalmışken hamleyi bitir. Önce 900'den az altınla: sönük düğmeye bas, sonra "Vazgeç". Sonra en az 900 altınla: düğmeye bas. | Kartta tek düğme, ortada yeşil "+5 hamle 900"; altında "Vazgeç ♥ 1 can gider". "Reklam izle" yok. Az altınla düğme sönük, "Altın yetmiyor" yazıyor, basış bir şey yapmıyor; "Vazgeç" bir can götürüyor. Yeten altınla 900 düşüyor ve beş hamle geliyor. | — | Bekliyor (vc4) |
+| T600 | Mağaza, reklamsız | Mağazaya git. Bir altın paketine bas; altının yetmediği bir setin fiyatına bas. Katlanırın iç ekranında ve tablette de bak. | Tabela, dört altın paketi ("Yakında") ve iki set; "ÜCRETSİZ" şeridi yok, sayfa ortada duruyor. Paketin kartı "Altın, bölüm kazanarak gelir.", setin kartı "Bölüm kazanarak altın topla." diyor. Hiçbir yazı reklamdan söz etmiyor. | — | Bekliyor (vc4) |
+| T601 | Sürüm satırları | Ayarlar kartının alt satırını, giriş sayfasının sağ altını oku. Destek kartında sürüm satırına yedi kez dokun. | "Bu sürüm · reklam yok, satın alma kapalı"; giriş sayfası yalnız "Sürüm 1.0"; test modu sorusu gelmiyor. | — | Bekliyor (vc4) |
+| T602 | Titreşim ve telefonun dili | iPhone işiyle birleşen kod: titreşim açıkken taş eşleştir ve bomba patlat, sonra Ayarlar'dan kapatıp yine dene. Yeni kurulan oyunu telefonun dili Türkçeyken aç. | Titreşim vc3'teki gibi, kapalıyken yok. Oyun telefonun diliyle açılıyor. | Yeni kurulum | Bekliyor (vc4) |
 
 ### G. Görünüm
 

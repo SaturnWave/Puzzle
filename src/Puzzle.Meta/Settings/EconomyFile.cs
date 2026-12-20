@@ -214,7 +214,7 @@ namespace Puzzle.Meta.Settings
     [Serializable]
     public sealed class BuildFile
     {
-        /// <summary>"simulated": the only way this build shows an ad.</summary>
+        /// <summary>"none": this build shows no ad and offers nothing for one; "simulated": a card stands in for the ad.</summary>
         public string ads = string.Empty;
 
         /// <summary>"notAvailable": this build sells nothing for money; "store": it sells the store's products through the platform's store.</summary>

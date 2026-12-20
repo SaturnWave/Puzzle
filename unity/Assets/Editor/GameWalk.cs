@@ -162,7 +162,7 @@ namespace Puzzle.Client.EditorTools
         public static void RunTheCardWalks(ScreenShape screen, Studio studio)
         {
             PlayerProgress standing = StoryStudio.StandingOn(LevelPack.Numbered(studio.Levels, RetriedLevel), studio.Levels);
-            WalkARetry(standing, screen, studio);
+            WalkARetry(standing.WithWallet(standing.Wallet.WithCoins(StoryStudio.Economy.ExtraMoves.Price)), screen, studio);
             WalkTheLastLifeLost(standing, screen, studio);
             WalkABuy(standing, screen, studio);
             RunTheShopWalks(screen, studio);
@@ -259,7 +259,8 @@ namespace Puzzle.Client.EditorTools
 
         /// <summary>
         /// Through the card with the colour bomb chosen, a loss (where the moves ran out, the offer's ad buys five more,
-        /// which run out too), "Tekrar dene", the hall with the same level's card down (the colour bomb one fewer),
+        /// or the player's coins in a game that shows no ads, and those run out too), "Tekrar dene", the hall with the
+        /// same level's card down (the colour bomb one fewer),
         /// "Oyna" with nothing chosen, the level's second board; played to its end, the pause disc under its card
         /// listens to nothing, the device's way back under an offer of extra moves does nothing and the offer is
         /// given up, and the way back under the card of the loss leads to the bare hall.
@@ -284,7 +285,16 @@ namespace Puzzle.Client.EditorTools
             if (session.Stage.IsOfferingExtraMoves)
             {
                 reel.Shoot("offer");
-                TakeTheMovesForAnAdAndRunOutAgain(reel);
+                if (session.Stage.TakeTheMovesForAnAdPixel != null)
+                {
+                    TakeTheMovesForAnAd(reel);
+                }
+                else
+                {
+                    TakeTheMovesForCoins(reel);
+                }
+
+                RunOutOfTheMovesTaken(reel);
             }
 
             reel.Shoot("card-lost");
@@ -630,11 +640,10 @@ namespace Puzzle.Client.EditorTools
 
         /// <summary>
         /// The offer's blue button: the card that stands in for an ad comes down, its bar fills, and when it is over
-        /// the game goes on with five more moves; the random bot plays them until the moves run out once more, and the
-        /// card of the loss for good comes, with no offer.
+        /// the five more moves are the game's.
         /// </summary>
-        /// <exception cref="InvalidOperationException">The ad did not come, run or end as it should, or the game was won after all.</exception>
-        private static void TakeTheMovesForAnAdAndRunOutAgain(Reel reel)
+        /// <exception cref="InvalidOperationException">The ad did not come, run or end as it should.</exception>
+        private static void TakeTheMovesForAnAd(Reel reel)
         {
             GameSession session = reel.Session;
             GameStage stage = session.Stage;
@@ -648,9 +657,33 @@ namespace Puzzle.Client.EditorTools
             }
 
             reel.Shoot("ad-ends");
+        }
+
+        /// <summary>The offer's green button: the coins pay exactly the price, and the five more moves are the game's.</summary>
+        /// <exception cref="InvalidOperationException">The button is not there, or the coins were not charged the price.</exception>
+        private static void TakeTheMovesForCoins(Reel reel)
+        {
+            GameSession session = reel.Session;
+            Coins before = session.Progress.Wallet.Coins;
+            Press(session, session.Stage.TakeTheMovesForCoinsPixel, "the offer's +5 hamle", reel, "coins-pressed");
+            reel.Settle();
+            ThroughTheCard.Require(
+                before == session.Progress.Wallet.Coins + StoryStudio.Economy.ExtraMoves.Price,
+                $"the offer's +5 hamle left {session.Progress.Wallet.Coins} of {before} coins; its price is {StoryStudio.Economy.ExtraMoves.Price}");
+        }
+
+        /// <summary>
+        /// The game goes on with the five more moves; the random bot plays them until the moves run out once more, and
+        /// the card of the loss for good comes, with no offer.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">The game does not go on, the offer came a second time, or the game was won after all.</exception>
+        private static void RunOutOfTheMovesTaken(Reel reel)
+        {
+            GameSession session = reel.Session;
+            GameStage stage = session.Stage;
             reel.Settle();
             reel.Shoot("moves-taken");
-            ThroughTheCard.Require(stage.Game.Status == GameStatus.Playing && stage.Plaques.MovesLeft == ExtraMovesOffer.Moves, "after the ad the game does not go on with five more moves on the plaque");
+            ThroughTheCard.Require(stage.Game.Status == GameStatus.Playing && stage.Plaques.MovesLeft == ExtraMovesOffer.Moves, "once the moves were paid for the game does not go on with five more on the plaque");
 
             FlowStory.PlayTheGame(session, new RandomPolicy(), new Rng(BotSeed, BotStream));
             reel.Settle();

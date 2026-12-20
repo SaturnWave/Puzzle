@@ -36,7 +36,10 @@ namespace Puzzle.Client.Flow
 
         /// <summary>The card a pack of coins answers with in a build that sells nothing for money.</summary>
         public static string PacksTitle => Speech.Say(WordId.NoticePacksTitle);
-        public static string WhereCoinsComeFrom => Speech.Say(WordId.NoticeWhereCoinsComeFrom);
+
+        /// <summary>Where coins come from, on that card: from levels, and from ads where the shop offers them.</summary>
+        public static string WhereCoinsComeFrom(ShopView shop) =>
+            Speech.Say(shop.OffersAds ? WordId.NoticeWhereCoinsComeFrom : WordId.NoticeCoinsFromLevels);
 
         /// <summary>
         /// Why that card's pack cannot be bought: "Bu test sürümünde satın alma yok." in a test build, "Altın paketleri
@@ -52,7 +55,10 @@ namespace Puzzle.Client.Flow
 
         /// <summary>The card of a set the coins do not cover.</summary>
         public static string CoinsShortTitle => Speech.Say(WordId.NoticeCoinsShortTitle);
-        public static string GatherCoins => Speech.Say(WordId.NoticeGatherCoins);
+
+        /// <summary>How to gather coins, on that card: with levels, and with ads where the shop offers them.</summary>
+        public static string GatherCoins(ShopView shop) =>
+            Speech.Say(shop.OffersAds ? WordId.NoticeGatherCoins : WordId.NoticeGatherCoinsFromLevels);
 
         /// <summary>The card of a set that was bought.</summary>
         public static string BoughtTitle => Speech.Say(WordId.NoticeBoughtTitle);

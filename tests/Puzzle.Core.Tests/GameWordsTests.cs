@@ -27,6 +27,14 @@ public class GameWordsTests
     private static readonly Lazy<EconomyRules> Rules = new(() =>
         EconomyFileMapper.ToRules(JsonSerializer.Deserialize<EconomyFile>(File.ReadAllText(RepoFiles.EconomyPackPath), AsUnityMapsIt)!));
 
+    /// <summary>The shipped settings in a build that shows the stand-in ads: the words of an ad are said by such a build alone.</summary>
+    private static readonly Lazy<EconomyRules> RulesWithAds = new(() =>
+    {
+        EconomyFile file = JsonSerializer.Deserialize<EconomyFile>(File.ReadAllText(RepoFiles.EconomyPackPath), AsUnityMapsIt)!;
+        file.build.ads = EconomyFileMapper.SimulatedAdsWord;
+        return EconomyFileMapper.ToRules(file);
+    });
+
     private static readonly Lazy<MuseumCatalogue> Shipped = new(() => CatalogueFileMapper.ToCatalogue(
         JsonSerializer.Deserialize<CatalogueFile>(File.ReadAllText(RepoFiles.MuseumCataloguePath), AsUnityMapsIt)!));
 
@@ -209,7 +217,10 @@ public class GameWordsTests
         IEnumerable<LevelResult> lost = Enum.GetValues<LossReason>().Select(reason => (LevelResult)new LevelResult.Lost(47, reason, 2, goals));
         WalletView wallet = WalletView.Of(rules.StartingWallet, rules.Lives, Now);
         WalletView unlimited = WalletView.Of(rules.StartingWallet, rules.Lives, Now, WalletHandling.Unlimited);
-        ExtraMovesTerms terms = rules.ExtraMoves.TermsFor(rules.StartingWallet, DayStamp.Of(Now));
+        EconomyRules rulesWithAds = RulesWithAds.Value;
+        ShopView shop = ShopView.Of(rules, rules.StartingWallet, Now);
+        ShopView shopWithAds = ShopView.Of(rulesWithAds, rules.StartingWallet, Now);
+        ExtraMovesTerms terms = rulesWithAds.ExtraMoves.TermsFor(rules.StartingWallet, DayStamp.Of(Now));
         ExtraMovesTerms coinsCoverIt = rules.ExtraMoves.TermsFor(rules.StartingWallet.WithCoins(new Coins(5000)), DayStamp.Of(Now));
         MuseumRoom firstRoom = museum.Room(new RoomNumber(1));
         Artwork waterLilies = firstRoom.Artworks[3];
@@ -262,8 +273,9 @@ public class GameWordsTests
             ("ShopWords.Title", ShopWords.Title), ("ShopWords.Coins", ShopWords.Coins), ("ShopWords.Boosters", ShopWords.Boosters), ("ShopWords.Free", ShopWords.Free),
             ("ShopWords.ComingSoon", ShopWords.ComingSoon), ("ShopWords.Watch", ShopWords.Watch), ("ShopWords.TomorrowAgain", ShopWords.TomorrowAgain),
             ("ShopWords.ToTheShop", ShopWords.ToTheShop), ("ShopWords.Gift", ShopWords.Gift), ("ShopWords.PacksTitle", ShopWords.PacksTitle),
-            ("ShopWords.WhereCoinsComeFrom", ShopWords.WhereCoinsComeFrom), ("ShopWords.CoinsShortTitle", ShopWords.CoinsShortTitle),
-            ("ShopWords.GatherCoins", ShopWords.GatherCoins), ("ShopWords.BoughtTitle", ShopWords.BoughtTitle), ("ShopWords.GiftTitle", ShopWords.GiftTitle),
+            ("ShopWords.WhereCoinsComeFrom no ads", ShopWords.WhereCoinsComeFrom(shop)), ("ShopWords.WhereCoinsComeFrom ads", ShopWords.WhereCoinsComeFrom(shopWithAds)),
+            ("ShopWords.CoinsShortTitle", ShopWords.CoinsShortTitle),
+            ("ShopWords.GatherCoins no ads", ShopWords.GatherCoins(shop)), ("ShopWords.GatherCoins ads", ShopWords.GatherCoins(shopWithAds)), ("ShopWords.BoughtTitle", ShopWords.BoughtTitle), ("ShopWords.GiftTitle", ShopWords.GiftTitle),
             ("ShopWords.GiftTaken", ShopWords.GiftTaken), ("ShopWords.PaintingsReward", ShopWords.PaintingsReward), ("ShopWords.NoAdTitle", ShopWords.NoAdTitle),
             ("ShopWords.NoAdLeft", ShopWords.NoAdLeft), ("ShopWords.ComeTomorrow", ShopWords.ComeTomorrow),
             ("ShopWords.WatchForCoins", ShopWords.WatchForCoins(new Coins(4))), ("ShopWords.FreeToday 2", ShopWords.FreeToday(2)), ("ShopWords.FreeToday 0", ShopWords.FreeToday(0)),
@@ -332,8 +344,8 @@ public class GameWordsTests
             ("ResultWords.TakeTheMovesForCoins", ResultWords.TakeTheMovesForCoins(terms)), ("ResultWords.TakeTheMovesForCoins covered", ResultWords.TakeTheMovesForCoins(coinsCoverIt)),
             ("ResultWords.TakeTheMovesForAnAd", ResultWords.TakeTheMovesForAnAd(terms)), ("ResultWords.PriceOfTheMoves", ResultWords.PriceOfTheMoves(terms)),
             ("ResultWords.CoinsWon", ResultWords.CoinsWon(new Coins(45))),
-            ("SettingsWords.BuildLine test build", SettingsWords.BuildLine(rules.Ads, RealMoneySales.NotAvailable)),
-            ("SettingsWords.BuildLine store build", SettingsWords.BuildLine(rules.Ads, RealMoneySales.ThroughTheStore)),
+            ("SettingsWords.BuildLine test build", SettingsWords.BuildLine(AdSource.Simulated, RealMoneySales.NotAvailable)),
+            ("SettingsWords.BuildLine store build", SettingsWords.BuildLine(AdSource.None, RealMoneySales.ThroughTheStore)),
             ("EntryWords.Version test build", EntryWords.Version("1.0", RealMoneySales.NotAvailable)),
             ("EntryWords.Version store build", EntryWords.Version("1.0", RealMoneySales.ThroughTheStore)),
             ("EntryWords.Version store build coming", EntryWords.Version("1.0", RealMoneySales.ComingSoon)),

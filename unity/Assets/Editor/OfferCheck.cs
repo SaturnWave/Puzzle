@@ -31,7 +31,9 @@ namespace Puzzle.Client.EditorTools
     /// the way back does nothing. Paid with coins it costs exactly its price; paid with an ad it shows the card that
     /// stands in for one for its seconds and then counts one of the day's free ads; either way the same attempt goes on
     /// with five more moves on the plaque, and a second run-out is lost for good with no offer. A way to pay the
-    /// wallet does not allow is dimmed and a press on it does nothing. Giving up costs a life, writes the record, and
+    /// wallet does not allow is dimmed and a press on it does nothing, and a game that shows no ads has no button for
+    /// one. The stories play by the economy the game is packed with, and those of the ad by the same economy in a build
+    /// that shows the stand-in (StoryStudio.EconomyWithAds). Giving up costs a life, writes the record, and
     /// its card's "Tekrar dene" leads through the level's card, or to the lives card when no life is left. A board no
     /// shuffle brings back (made by hand) is refused the moves with nothing paid, and its card says why. A game won
     /// after the extra moves has its finale and the coins of its win. Every record written is played again on the
@@ -56,7 +58,8 @@ namespace Puzzle.Client.EditorTools
                 {
                     TheOfferHoldsTheAttemptAndCoinsBuyFiveMoreOnce(bench, log),
                     AnAdIsShownForItsSecondsAndCountedForTheDay(bench, log),
-                    AWayToPayTheWalletDoesNotAllowDoesNothingAndGivingUpCostsALife(bench, log),
+                    AWayToPayTheWalletDoesNotAllowDoesNothingAndGivingUpCostsALife(bench, log, StoryStudio.Economy),
+                    AWayToPayTheWalletDoesNotAllowDoesNothingAndGivingUpCostsALife(bench, log, StoryStudio.EconomyWithAds),
                     GivingUpTheLastLifeLeadsToTheLivesCard(bench, log),
                     ABoardNoShuffleBringsBackIsRefusedAndNothingIsPaid(bench, log),
                     AWinAfterTheExtraMovesHasItsFinaleAndItsCoins(bench),
@@ -79,12 +82,13 @@ namespace Puzzle.Client.EditorTools
         private static string TheOfferHoldsTheAttemptAndCoinsBuyFiveMoreOnce(Bench bench, AttemptsInMemory log)
         {
             Wallet rich = bench.Wallet(coins: 1250);
-            using GameSession session = bench.SessionOutOfMoves(rich, log, out PlayerProgress atTheLosingMove);
+            using GameSession session = bench.SessionOutOfMoves(rich, StoryStudio.Economy, log, out PlayerProgress atTheLosingMove);
             GameStage stage = session.Stage;
             int records = log.Records.Count;
             Require(atTheLosingMove.Wallet.Lives.IsFull, $"the move that ran out of moves cost a life before the offer was answered ({atTheLosingMove.Wallet.Lives})");
             Require(stage.IsOfferingExtraMoves && stage.CardTells is LevelResult.OutOfMoves, "no offer of extra moves hangs after the moves ran out");
-            Require(stage.ExtraMovesOnTheCard is ExtraMovesTerms terms && terms.CoinsCoverIt && terms.FreeAdsLeftToday == 3, $"the offer shows the terms {stage.ExtraMovesOnTheCard}");
+            Require(stage.ExtraMovesOnTheCard is ExtraMovesTerms terms && terms.CoinsCoverIt && terms.FreeAdsLeftToday == StoryStudio.Economy.ExtraMoves.FreeAdsPerDay, $"the offer shows the terms {stage.ExtraMovesOnTheCard}");
+            RequireAnAdsButtonOnlyWhereTheGameShowsAds(stage, StoryStudio.Economy);
 
             NothingEndsTheAttemptWhileTheOfferHangs(session, log, atTheLosingMove);
 
@@ -105,6 +109,16 @@ namespace Puzzle.Client.EditorTools
             Require(log.Records.Count == records + 1 && log.Records.Last().Outcome.ExtraMovesBought, "the attempt that ran out a second time wrote no record, or one that does not say the moves were taken");
             Require(session.Progress.Wallet.Lives.LivesUnder(StoryStudio.Economy.Lives) == StoryStudio.Economy.Lives.Max - 1, $"the loss for good after the extra moves left lives \"{session.Progress.Wallet.Lives}\"");
             return $"coins: offer held, {StoryStudio.Economy.ExtraMoves.Price} coins paid, five more moves played, the second run-out lost for good ({ending})";
+        }
+
+        /// <summary>The offer at rest has the ad's blue button, and its terms an ad, in a build that shows ads, and in no other.</summary>
+        private static void RequireAnAdsButtonOnlyWhereTheGameShowsAds(GameStage stage, EconomyRules economy)
+        {
+            bool showsAds = economy.Ads != AdSource.None;
+            bool hasTheButton = stage.TakeTheMovesForAnAdPixel != null;
+            Require(
+                hasTheButton == showsAds && stage.ExtraMovesOnTheCard?.OffersAds == showsAds,
+                $"in a build whose ads are {economy.Ads} the offer {(hasTheButton ? "has" : "lacks")} the ad's button, and its terms are {stage.ExtraMovesOnTheCard}");
         }
 
         /// <summary>While the offer hangs: a swipe on the board, the way back and the pause disc do nothing, and nothing is kept.</summary>
@@ -135,10 +149,11 @@ namespace Puzzle.Client.EditorTools
         /// </summary>
         private static string AnAdIsShownForItsSecondsAndCountedForTheDay(Bench bench, AttemptsInMemory log)
         {
-            using GameSession session = bench.SessionOutOfMoves(bench.Wallet(coins: 0), log, out PlayerProgress atTheLosingMove);
+            using GameSession session = bench.SessionOutOfMoves(bench.Wallet(coins: 0), StoryStudio.EconomyWithAds, log, out PlayerProgress atTheLosingMove);
             GameStage stage = session.Stage;
             int records = log.Records.Count;
             Require(stage.ExtraMovesOnTheCard is ExtraMovesTerms terms && !terms.CoinsCoverIt && terms.AnAdPaysToday, $"the offer to a player without coins shows the terms {stage.ExtraMovesOnTheCard}");
+            RequireAnAdsButtonOnlyWhereTheGameShowsAds(stage, StoryStudio.EconomyWithAds);
 
             ThroughTheCard.Press(session, stage.TakeTheMovesForCoinsPixel, "the offer's dimmed green button");
             StoryStudio.AdvanceUntilSettled(session);
@@ -158,23 +173,30 @@ namespace Puzzle.Client.EditorTools
             Require(stage.Game.Status == GameStatus.Playing && stage.Game.MovesLeft == ExtraMovesOffer.Moves && stage.Plaques.MovesLeft == ExtraMovesOffer.Moves, "after the ad the game does not go on with five more moves");
             Require(session.TryPlay(stage.Game.FindLegalMoves()[0]), "the board refused a move after the ad");
             StoryStudio.AdvanceUntilSettled(session);
-            return $"ad: shown for {StoryStudio.Seconds(shown)} s, then one of the day's {StoryStudio.Economy.ExtraMoves.FreeAdsPerDay} counted, the game went on";
+            return $"ad: shown for {StoryStudio.Seconds(shown)} s, then one of the day's {StoryStudio.EconomyWithAds.ExtraMoves.FreeAdsPerDay} counted, the game went on";
         }
 
         /// <summary>
-        /// No coin for the price and the day's ads used up: both buttons are dimmed and pressed in vain; "Vazgeç"
-        /// loses the game for good, which costs a life and writes the record, and "Tekrar dene" brings the level's card.
+        /// A coin short of the price, and the day's ads used up where the game shows any: every button that pays is
+        /// dimmed and pressed in vain; "Vazgeç" loses the game for good, which costs a life and writes the record, and
+        /// "Tekrar dene" brings the level's card.
         /// </summary>
-        private static string AWayToPayTheWalletDoesNotAllowDoesNothingAndGivingUpCostsALife(Bench bench, AttemptsInMemory log)
+        private static string AWayToPayTheWalletDoesNotAllowDoesNothingAndGivingUpCostsALife(Bench bench, AttemptsInMemory log, EconomyRules economy)
         {
-            Wallet spent = bench.Wallet(coins: 899).WithAds(new AdsWatched(DayStamp.Of(StoryStudio.Clock.Now), forExtraMoves: 3, forCoins: 0));
-            using GameSession session = bench.SessionOutOfMoves(spent, log, out PlayerProgress atTheLosingMove);
+            Wallet spent = bench.Wallet(coins: economy.ExtraMoves.Price.Amount - 1)
+                .WithAds(new AdsWatched(DayStamp.Of(StoryStudio.Clock.Now), forExtraMoves: economy.ExtraMoves.FreeAdsPerDay, forCoins: 0));
+            using GameSession session = bench.SessionOutOfMoves(spent, economy, log, out PlayerProgress atTheLosingMove);
             GameStage stage = session.Stage;
             int records = log.Records.Count;
             Require(stage.ExtraMovesOnTheCard is ExtraMovesTerms terms && !terms.CoinsCoverIt && !terms.AnAdPaysToday, $"the offer shows the terms {stage.ExtraMovesOnTheCard}");
+            RequireAnAdsButtonOnlyWhereTheGameShowsAds(stage, economy);
 
             ThroughTheCard.Press(session, stage.TakeTheMovesForCoinsPixel, "the offer's dimmed green button");
-            ThroughTheCard.Press(session, stage.TakeTheMovesForAnAdPixel, "the offer's dimmed blue button");
+            if (stage.TakeTheMovesForAnAdPixel is Vector2 forAnAd)
+            {
+                ThroughTheCard.Press(session, forAnAd, "the offer's dimmed blue button");
+            }
+
             StoryStudio.AdvanceUntilSettled(session);
             Require(stage.IsOfferingExtraMoves && !stage.IsShowingTheAd && session.Progress.Equals(atTheLosingMove) && log.Records.Count == records, "a press on a dimmed button of the offer did something");
 
@@ -188,7 +210,7 @@ namespace Puzzle.Client.EditorTools
             ThroughTheCard.WaitFor(session, () => session.Museum != null, "the lost card's Tekrar dene opened no museum");
             StoryStudio.AdvanceUntilSettled(session);
             Require(ThroughTheCard.MuseumOf(session).ShowsTheStartCard, "after giving up Tekrar dene did not bring the level's card down");
-            return "no way to pay: both buttons dimmed and pressed in vain, Vazgeç cost a life and wrote the record, Tekrar dene brought the level's card";
+            return $"no way to pay in a build whose ads are {economy.Ads}: its buttons dimmed and pressed in vain, Vazgeç cost a life and wrote the record, Tekrar dene brought the level's card";
         }
 
         /// <summary>Giving up with the last life: "Tekrar dene" brings the lives card, and no level's card.</summary>
@@ -196,7 +218,7 @@ namespace Puzzle.Client.EditorTools
         {
             LifeRules lives = StoryStudio.Economy.Lives;
             Wallet lastLife = bench.Wallet(coins: 1250).WithLives(new LifeMeter(lives.Max - 1, StoryStudio.Clock.Now + lives.PerLife));
-            using GameSession session = bench.SessionOutOfMoves(lastLife, log, out _);
+            using GameSession session = bench.SessionOutOfMoves(lastLife, StoryStudio.Economy, log, out _);
             AtTheOffer.GiveUp(session);
             ThroughTheCard.Press(session, session.Stage.ResultButtonPixel, "the lost card's Tekrar dene");
             ThroughTheCard.WaitFor(session, () => session.Museum != null, "the lost card's Tekrar dene opened no museum");
@@ -322,17 +344,17 @@ namespace Puzzle.Client.EditorTools
             public Wallet Wallet(long coins) => StoryStudio.Economy.StartingWallet.WithCoins(new Coins(coins));
 
             /// <summary>
-            /// The game's own session at the board of the lost level, played by the random bot attempt after attempt
-            /// until its moves run out; left with the offer at rest. What the progress was at the move that ran out of
-            /// moves, before anything of it was shown, comes back too.
+            /// The game's own session at the board of the lost level, by an economy, played by the random bot attempt
+            /// after attempt until its moves run out; left with the offer at rest. What the progress was at the move
+            /// that ran out of moves, before anything of it was shown, comes back too.
             /// </summary>
             /// <exception cref="InvalidOperationException">The bot never ran out of moves.</exception>
-            public GameSession SessionOutOfMoves(Wallet wallet, IAttemptLog log, out PlayerProgress atTheLosingMove)
+            public GameSession SessionOutOfMoves(Wallet wallet, EconomyRules economy, IAttemptLog log, out PlayerProgress atTheLosingMove)
             {
                 var rng = new Rng(20261015, 3);
                 for (int attempt = 0; attempt < MostAttempts; attempt++)
                 {
-                    GameSession session = Session(_levels, StandingOn(_levels, LostLevel, wallet, attempt), log);
+                    GameSession session = Session(_levels, StandingOn(_levels, LostLevel, wallet, attempt), economy, log);
                     GameStatus ending = AtTheOffer.PlayOn(session, new RandomPolicy(), rng);
                     if (ending == GameStatus.LostOutOfMoves)
                     {
@@ -349,11 +371,11 @@ namespace Puzzle.Client.EditorTools
 
             /// <summary>The game's own session at the board of the first of some levels, for a player standing on it with a wallet; at rest.</summary>
             public GameSession SessionOn(IReadOnlyList<LevelDefinition> levels, Wallet wallet, IAttemptLog log) =>
-                Session(levels, StandingOn(levels, levels[0].Id.Value, wallet, attemptsOnLevel: 0), log);
+                Session(levels, StandingOn(levels, levels[0].Id.Value, wallet, attemptsOnLevel: 0), StoryStudio.Economy, log);
 
-            private GameSession Session(IReadOnlyList<LevelDefinition> levels, PlayerProgress standing, IAttemptLog log)
+            private GameSession Session(IReadOnlyList<LevelDefinition> levels, PlayerProgress standing, EconomyRules economy, IAttemptLog log)
             {
-                var session = new GameSession(levels, Art, Paintings, StoryStudio.Economy, StoryStudio.Clock, new ProgressInMemory(standing), log, Screen, SessionOpening.AtTheBoard);
+                var session = new GameSession(levels, Art, Paintings, economy, StoryStudio.Clock, new ProgressInMemory(standing), log, Screen, SessionOpening.AtTheBoard);
                 StoryStudio.AdvanceUntilSettled(session);
                 return session;
             }

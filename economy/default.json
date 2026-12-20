@@ -219,8 +219,13 @@
   // or real purchases it does not have; the tester mode is offered only by a build whose ads are simulated and that
   // sells nothing for money.
   "build": {
-    // How an ad is shown: "simulated" is a card that stands in for one; nothing is advertised. [proposed]
-    "ads": "simulated",
+    // How an ad is shown: "none" shows none, and the game offers nothing for one: it then reads
+    // extraMovesOffer.freeAdsPerDay and shop.adForCoins.perDay as 0, and the two stay as stated for the version that
+    // brings real ads. "simulated" is a card that says it stands in for an ad (a test build; nothing is advertised).
+    // The first public version, versionCode 4, has no ads; they come with its first update (the owner, 2026-12-20).
+    // The simulator reads the stated ads either way: no-ads.json beside this file is the game without them.
+    // [decided 2026-12-20]
+    "ads": "none",
     // What is sold for real money: "store" sells the store section's products through the platform's own store
     // (Google Play, the App Store), which takes the money; "notAvailable" shows its coin packs and sells none, as a
     // test build did before v1; "comingSoon" is a store build that sells none yet: its coin packs show as coming, the

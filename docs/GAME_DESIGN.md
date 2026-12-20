@@ -904,9 +904,9 @@ Taş renkleri tablonun renklerinden üretilmez; renk körlüğüne uygun sabit s
 **Karar (2026-10-02).**
 
 - **Hedef oyuncu:** 30 yaş üstü, kısa oturumlarla oynayan rahat oyuncu. İçerik aileye uygun.
-- **İş modeli:** ücretsiz oyun + uygulama içi satın alma (booster, ekstra hamle, coin) + isteğe bağlı ödüllü reklam.
+- **İş modeli:** ücretsiz oyun + uygulama içi satın alma (booster, ekstra hamle, coin) + isteğe bağlı ödüllü reklam. **(2026-12-20)** İlk herkese açık sürüm (versionCode 4) reklamsız çıkar ve gerçek parayla bir şey satmaz; ikisi ilk güncellemede gelir (§23, "Reklamsız sürüm").
 - **Can sistemi:** 5 can, yarım saatte bir can dolar, yalnızca kaybedince can gider. 2026-10-13'te yeniden onaylandı: bu kuralla ortalama oyuncu 100. bölüme 8. günde gelir ve bu kabul edildi (§25). Etkinlik ödülü olarak sınırsız can süreleri. Yalnızca meta katmanı; motoru etkilemez.
-- **"+5 hamle" teklifi:** hamle bitince coinle ya da reklam izleyerek alınır. Zorluk ayarı teklifsiz limite göre yapılır; raporlar limit+5'teki kazanma oranını da gösterir (§8). Motorda (2026-10-12): `Game.TryTakeExtraMoves`; hamlesi biten oyun 5 hamleyle sürer, **bir denemede bir kez** (deneme kaydındaki tek alanla uyumlu; birden çok alım istenirse ayrıca karar gerekir). Tahtada hamle kalmamışsa önce karıştırılır; karıştırmayla da hamle çıkmayan tahtaya teklif satılmaz (istek reddedilir, hiçbir şey değişmez). İstemci deneme kaydını ancak oyuncu teklifi geri çevirdikten ya da deneme kesin bittikten sonra yazar.
+- **"+5 hamle" teklifi:** hamle bitince coinle ya da reklam izleyerek alınır (gerçek reklamlar gelene kadar yalnız coinle, 2026-12-20). Zorluk ayarı teklifsiz limite göre yapılır; raporlar limit+5'teki kazanma oranını da gösterir (§8). Motorda (2026-10-12): `Game.TryTakeExtraMoves`; hamlesi biten oyun 5 hamleyle sürer, **bir denemede bir kez** (deneme kaydındaki tek alanla uyumlu; birden çok alım istenirse ayrıca karar gerekir). Tahtada hamle kalmamışsa önce karıştırılır; karıştırmayla da hamle çıkmayan tahtaya teklif satılmaz (istek reddedilir, hiçbir şey değişmez). İstemci deneme kaydını ancak oyuncu teklifi geri çevirdikten ya da deneme kesin bittikten sonra yazar.
 - **Bitiş şöleni:** bölüm kazanılınca kalan her hamle tahtada bir rokete dönüşüp patlar ve coin verir. Kazanma kesinleştikten sonra çalıştığı için zorluk ölçümünü etkilemez. Motorda (2026-10-12): `Game.PlayFinale` yalnızca istemci isteyince çalışır; kalan her hamle rastgele bir serbest taşı rokete çevirir, roketler patlar, tahta oturur; taş yetmezse dalga dalga sürer. Sonucu, kullanılan hamleyi, oyunun toplamlarını ve hedef sayaçlarını değiştirmez (şölenden sonra yazılan kayıt da oyunu anlatır); aynı oyunun şöleni her zaman aynıdır. Tahtada kalmış başka özel taşlar patlatılmaz. Coin miktarı motorun değil ekonominin kararıdır: kalan hamle başına 4 coin (§25).
 - **Coin:** booster, ekstra hamle ve yan koleksiyon parçaları için. Ana tabloların parçaları coinle alınmaz.
 - **Fiyatlar:** elle tahmin edilmeyecek (simülatör kuruldu: §25; ilk sayılar 2026-10-13'te ondan okundu ve yürürlükte). Bir **ekonomi simülatörü** botların 1000 bölümdeki kazanma oranlarını ve hamle dağılımlarını kullanarak can, "+5" teklifi ve coin akışını ölçecek; "ücretsiz oynayan biri 100. bölüme kaç günde gelir, nerede tıkanır" sorusunu cevaplayacak.
@@ -1212,7 +1212,7 @@ Açık nokta: 10 sütunlu tahtada hücre telefonda yaklaşık 36 pt; dokunma hed
   - mağazada coin paketleri: 500 / 1.200 / 2.500, fiyatsız;
   - booster setleri: `starter` 900, `master` 6.300 coin; ikisi de içindekilerin tek tek fiyatlarının toplamı;
   - reklamla coin: 4 coin (kullanıcı kararı), günde 3 kez;
-  - derlemenin işaretleri: reklam "canlandırma", gerçek para "yok".
+  - derlemenin işaretleri: reklam "canlandırma", gerçek para "yok" (o günkü değerler; 2026-12-20'den beri reklam "yok", gerçek para "yakında").
 - **Simülatörle aynı cevap.** Simülatörün yürüttüğü oyuncu yolculukları oyunun kurallarından geçirilir; can, coin ve booster her adımda aynı çıkmak zorundadır (`MetaAgainstTheSimulatorTests`). Yeni alanlar simülasyonun tek bir sayısını değiştirmedi.
 - **Doğrulama:** 3.160 test (99'u yeni), paket betiğinin 8 testi; Unity'de `ProjectSetup`, `EngineSmokeTest`, `EconomyCheck` (Unity'nin okuyucusu paketi yazıldığı gibi okuyor ve oyun kuralları ondan kuruyor) ve ekran yürüyüşü hatasız.
 - **Kanıtlanmadı:** telefonda ve IL2CPP derlemesinde çalışma; bölüm içi booster kullanımı ve aynı denemede iki bölüm öncesi booster simülatör karşılaştırmasında yok.
@@ -1754,6 +1754,16 @@ Bu kararlarla 10. aşama başladı.
 - **IAP'nin giriş olayı:** kapatılamıyor (paket kaynağı, plan §5.10); gizlilik kartının Unity paragrafı, Ayarlar'ın iki satırı, bulut, platform, yedek ve son paragrafları ve hesap kartının satırı değişti: 8 yazı, 13 dil (Türkçe kaynak notlarıyla, öteki diller makine çevirisi, taslak, sahibin onayına). Japonca, Korece, Çince ve Kiril yedek yazı tipleri yeni harflerle yeniden üretildi.
 - **Testler ve denetim:** `CloudSyncTests` (kazancın kuralı, Remote Config'in kapatması, çıkışın yetişmediği kazanç sonraki açılışta, anahtar açılınca hemen, yedekten dönen durum iki kez saymıyor), `SyncPolicyTests`, `CloudSavingTests` (anahtar 10 dakikada hemen yüklüyor, 50 ms'de cevap vermeyen modül hiçbir şey silmiyor), `ManifestBackupRulesTests`; `CloudCheck`'e iki yürüyüş (kazanç çıkıştan önce bulutta, ikinci kazanç çıkışta, sonraki oturumun ilki yine hemen; anahtar açılınca kapalıyken kazanılan bölüm hemen).
 
+**Reklamsız sürüm: versionCode 4 (2026-12-20).** Sahibin kararı: ilk herkese açık sürümde reklam düğmesi yok, altın paketleri "Yakında", iki cihazın eşitleme düzeltmesi (H9) içinde. Gerçek reklamlar ve satın alma ilk güncellemede gelir.
+- **Ayar:** `economy/default.json`'da `build.ads: "none"`. Oyunun kuralları o zaman günün reklam haklarını 0 okur; dosyadaki sayılar (teklif için günde 3, reklam başına 4 altın ve günde 3) gerçek reklamları bekler.
+- **Kurallar:** reklamın kaynağı kapalı küme (`AdSource`: canlandırma ya da yok). Teklifin koşulları iki ayrı şeyi söyler: oyun reklam sunuyor mu (`ExtraMovesTerms.OffersAds`) ve bugün bir reklam öder mi (`AnAdPaysToday`).
+- **Teklif kartı:** yeşil "+5 hamle" tek başına, kartın ortasında. Altın yetmezse sönük durur ve nedenini söyler. Teklif yine her seferinde çıkar (§19).
+- **Mağaza:** "ÜCRETSİZ" şeridi yok; tabela ve iki panel kalan yerin ortasında durur (`ShopExtras`). Paketin kartı "Altın, bölüm kazanarak gelir.", yetmeyen setin kartı "Bölüm kazanarak altın topla." der.
+- **Ayarlar'ın satırı:** "Bu sürüm · reklam yok, satın alma kapalı". Bu üç yazı 13 dilde (Türkçeden başkası makine çevirisi).
+- **Mağaza paketi** canlandırma reklamıyla derlenmez (`PLAY_RELEASE.md` 1). Test modu yalnız reklamı canlandırma olan ve satış yapmayan test derlemesinde var.
+- **Editor araçları** gönderilen ayarla koşar. Reklamlı teklifi ve mağazayı aynı ayarın canlandırmalı derlemesiyle ayrıca dener (`StoryStudio.EconomyWithAds`).
+- **Oyunun hızı:** §25, "Reklamsız oyun". **Telefon testleri:** `docs/PHONE_TESTS.md` F35.
+
 ## 24. Bölüm bankası ve derleyici
 
 **Karar (2026-10-08).** Zorluk ayarının kalıcı çözümü: üretilen tahtalar atılmaz, ölçümleriyle birlikte saklanır; oyunun 1000 bölümü bu bankadan bir **politikayla** seçilir. Kullanıcının isteği: "kalıcı bir çözüm; üretilen bölümlerin çoğunu harddiske kaydedebiliriz". §8 ve §9'daki üretici (`generate`) duruyor; derleyici kendini kanıtladıkça onun yerini alır.
@@ -1811,7 +1821,7 @@ Bu kararlarla 10. aşama başladı.
 | Parça | Ne yapar |
 |---|---|
 | Ölçüm (`puzzle economy measure`) | Beceri karışımındaki botlar her bölümü kendi tohum havuzunda limitin ötesine kadar oynar: düz, ve tahtaya özel taş koyan iki bölüm öncesi booster'la. Her oyunun kaç hamlede bittiği saklanır. 862.512 oyun, dört iş parçacığında yaklaşık 13 dakika, 11 MB (`out/economy/measurement.jsonl`, depoya girmez). "+3 hamle" ve "+5 hamle" ayrıca oynanmaz: saklı oyunun üstünde aritmetiktir |
-| Ayar dosyası (`economy/default.json` ve yanında tek alanı değiştiren yedi değişken: `sessions-6-minutes`, `sessions-20-minutes`, `sessions-60-minutes`, `one-life`, `life-every-16-hours`, `no-offers`, `extra-moves-1800`) | Oyuncu alışkanlığı ve ekonomi: can, ödüller, şölende hamle başına coin, fiyatlar, oyuncunun "+5"i ve booster'ı ne zaman istediği. Her alanın birimi ve kaynağı yazılıdır: karar, onaylanan varsayım, öneri, yer tutucu, kayıt |
+| Ayar dosyası (`economy/default.json` ve yanında tek alanı değiştiren dokuz değişken: `sessions-6-minutes`, `sessions-20-minutes`, `sessions-60-minutes`, `one-life`, `life-every-16-hours`, `no-offers`, `extra-moves-1800`, `no-welcome-gift`, `no-ads`) | Oyuncu alışkanlığı ve ekonomi: can, ödüller, şölende hamle başına coin, fiyatlar, oyuncunun "+5"i ve booster'ı ne zaman istediği. Her alanın birimi ve kaynağı yazılıdır: karar, onaylanan varsayım, öneri, yer tutucu, kayıt |
 | Simülasyon (`puzzle economy run`, `compare`) | Binlerce sanal oyuncuyu gün, oturum, can, coin ve booster üzerinden yürütür; oyun oynamaz, saklı oyunlara bakar. İki ayar dosyasını yan yana koyar |
 
 **İlk sonuçlar (2026-10-13; ilk varsayımlarla: 20 dakikalık oturum, kalan hamle başına 10 coin; 4.000 ücretsiz oyuncu).** Bölüme varılan gün, ortalama oyuncu (55. basamak), günde 3 oturum:
@@ -1931,6 +1941,17 @@ Simülatöre üç ödeyen oyuncu eklendi. Kuralları ayar dosyasında (`player.p
 - **Tutarlar değişmedi.** Simülatör araştırmanın önerisini değiştirmek için bir neden göstermedi. Gösterdiği şu: günde üç ücretsiz reklam ortalama oyuncunun "+5" isteklerinin çoğunu karşılıyor; ödeyen ortalama oyuncu az alıyor, düzenli ödeyenin altını ise birikiyor. v1'de altının gidecek yeri "+5" ve bölüm öncesi booster'dır (simüle edilen oyuncu mağazadan set almaz). Biriken altının yeri yan koleksiyondur (2026-10-14 kararı); parça fiyatı açık.
 - Simüle edilmeyenler: iade, yeniden kurulumda kaybolan satın alma, ödemeyi bırakan ya da başka türlü ödeyen oyuncu.
 
+**Reklamsız oyun (2026-12-20).** İlk herkese açık sürümde "+5 hamle" yalnız altınla alınır (§23). `economy/no-ads.json` bu oyunu simüle eder. Aynı 4.000 ücretsiz oyuncu, reklamlı → reklamsız:
+
+| Oyuncu | 100. bölüm | 300. bölüm | 1000. bölüm | Kese, ortanca, 100. bölümde | "+5", 100. bölüme kadar: reklamla, altınla, karşılanmayan |
+|---|---|---|---|---|---|
+| 45. basamak | 9. → 10. gün | 30. → 34. gün | 108. → 124. gün | 2.024 → 796 | 17,2 / 2,4 / 0,6 → 0 / 4,3 / 19,5 |
+| 55. basamak (ortalama) | 8. → 8. gün | 25. → 27. gün | 90. → 98. gün | 4.004 → 612 | 12,8 / 1,3 / 0,1 → 0 / 4,8 / 11,0 |
+| 65. basamak | 6. → 6. gün | 21. → 21. gün | 75. → 78. gün | 5.492 → 1.044 | 7,1 / 0,3 / 0 → 0 / 4,9 / 2,6 |
+
+- Hız pek değişmiyor: politikanın 6. kuralı (100. bölüm 7–9. günde) tutuyor.
+- **8. kural tutmuyor:** ortalama oyuncunun kesesi 100., 300. ve 1000. bölümde 0,6–0,7 "+5" değerinde (kural 2–8). Hamlesi biten oyuncu kartı çoğu zaman sönük düğmeyle görür. Gerçek reklamlar gelene kadar böyle kalır; fiyat değişmedi.
+
 **Komutlar**
 
 | İş | Komut |
@@ -1939,3 +1960,4 @@ Simülatöre üç ödeyen oyuncu eklendi. Kuralları ayar dosyasında (`player.p
 | Simüle et | `puzzle economy run economy/default.json` (raporlar `out/economy/<ad>`: `summary.txt`, hız, takılma, can, coin, harcama, booster, teklif CSV'leri) |
 | İki ayarı karşılaştır | `puzzle economy compare economy/default.json economy/sessions-20-minutes.json` |
 | Ödeyen oyuncuyu ücretsizle karşılaştır | `puzzle economy compare economy/default.json economy/pays-when-short.json` (ya da `buys-the-starter-pack.json`, `pays-monthly.json`) |
+| Reklamsız oyunu reklamlıyla karşılaştır | `puzzle economy compare economy/default.json economy/no-ads.json` |

@@ -4,9 +4,9 @@ namespace Puzzle.Core.Tests;
 
 /// <summary>
 /// Where the Unity game puts the shop on a screen (<c>ShopLayout</c>, the Unity project's source file, compiled into
-/// these tests): the sign under the wallet row, the three panels over the navigation bar (the App Store's restore row
-/// at the foot of the packs'), one column on a phone and two on the opened foldable, nothing scrolled away and every
-/// button large enough for a finger.
+/// these tests): the sign under the wallet row, the panels over the navigation bar (the free strip only in a game that
+/// offers ads, the App Store's restore row at the foot of the packs'), one column on a phone and two on the opened
+/// foldable, nothing scrolled away and every button large enough for a finger.
 /// </summary>
 public class ShopLayoutTests
 {
@@ -14,8 +14,8 @@ public class ShopLayoutTests
     private const int Packs = 4;
     private const int Sets = 2;
 
-    /// <summary>The shop with the App Store's restore row, and without it.</summary>
-    private static readonly bool[] WithAndWithoutTheRestoreRow = { false, true };
+    /// <summary>The shop in every build there can be: with and without the free strip, on the App Store and elsewhere.</summary>
+    private static readonly ShopExtras[] EveryBuild = { ShopExtras.None, ShopExtras.FreeStrip, ShopExtras.RestoreRow, ShopExtras.FreeStrip | ShopExtras.RestoreRow };
 
     /// <summary>The screens the design names for the shop, and the tall phone of the other pictures.</summary>
     public static TheoryData<int, int> FourScreens() => new() { { 1080, 2340 }, { 1080, 1920 }, { 2076, 2152 }, { 1080, 2424 } };
@@ -33,8 +33,8 @@ public class ShopLayoutTests
     [MemberData(nameof(FourScreens))]
     public void On_the_four_screens_the_shop_keeps_at_least_the_columns_least_size(int width, int height)
     {
-        Assert.All(WithAndWithoutTheRestoreRow, hasRestore =>
-            Assert.InRange(ShopLayout.Of(new ScreenShape(width, height), Packs, Sets, hasRestore).Share, ShopLayout.SmallestShare, 1f));
+        Assert.All(EveryBuild, extras =>
+            Assert.InRange(ShopLayout.Of(new ScreenShape(width, height), Packs, Sets, extras).Share, ShopLayout.SmallestShare, 1f));
     }
 
     [Fact]
@@ -54,32 +54,51 @@ public class ShopLayoutTests
     [MemberData(nameof(EveryScreen))]
     public void The_restore_row_lies_at_the_foot_of_the_coins_panel_under_the_packs_buttons(int width, int height, int top, int bottom)
     {
-        ShopLayout shop = ShopLayout.Of(new ScreenShape(width, height, top, bottom), Packs, Sets, hasRestore: true);
+        ShopLayout shop = ShopLayout.Of(new ScreenShape(width, height, top, bottom), Packs, Sets, ShopExtras.FreeStrip | ShopExtras.RestoreRow);
         Box row = shop.RestoreRow ?? throw new InvalidOperationException("no restore row");
         Box coins = shop.Panel(ShopPanel.Coins);
 
         Assert.True(Inside(row, coins), $"the restore row {row} leaves the coins' panel {coins}");
         Assert.All(Enumerable.Range(0, Packs).Select(shop.PackButton), button => Assert.False(Overlap(row, button), $"the restore row {row} runs into the button {button}"));
-        Assert.Null(ShopLayout.Of(new ScreenShape(width, height, top, bottom), Packs, Sets).RestoreRow);
+        Assert.Null(ShopLayout.Of(new ScreenShape(width, height, top, bottom), Packs, Sets, ShopExtras.FreeStrip).RestoreRow);
         Assert.Equal(ShopLayout.CoinsPanelHeight(Packs) + ShopLayout.RestoreRowRoom, coins.Height / shop.Scale, precision: 2);
+    }
+
+    /// <summary>Version 4, the first public one, shows no ads (the owner's decision of 2026-12-20).</summary>
+    [Theory]
+    [MemberData(nameof(EveryScreen))]
+    public void A_game_that_offers_no_ads_has_no_free_strip_and_its_shop_is_drawn_no_smaller_in_the_middle_of_the_room(int width, int height, int top, int bottom)
+    {
+        var screen = new ScreenShape(width, height, top, bottom);
+        ShopLayout withAds = ShopLayout.Of(screen, Packs, Sets, ShopExtras.FreeStrip);
+        ShopLayout without = ShopLayout.Of(screen, Packs, Sets, ShopExtras.None);
+
+        Assert.Equal([ShopPanel.Coins, ShopPanel.Boosters, ShopPanel.Free], withAds.PanelsShown);
+        Assert.NotNull(withAds.AdButton);
+        Assert.Equal([ShopPanel.Coins, ShopPanel.Boosters], without.PanelsShown);
+        Assert.Null(without.AdButton);
+        Assert.True(without.Scale >= withAds.Scale, $"without the strip the shop is drawn at {without.Scale}, with it at {withAds.Scale}");
+
+        // The canvas leaves 13.5 of its points more over the bar than over the pin; the rest of the room is shared alike.
+        float over = without.Page.WalletRow.Bottom - without.Pin.Top;
+        float under = without.PanelsShown.Min(panel => without.Panel(panel).Bottom) - without.Page.BarReach;
+        Assert.InRange(under - over, 0f, 13.5f * without.Scale + 0.01f);
     }
 
     [Theory]
     [MemberData(nameof(FourScreens))]
     public void A_phone_has_one_column_and_the_opened_foldable_two(int width, int height)
     {
-        ShopLayout shop = ShopLayout.Of(new ScreenShape(width, height), Packs, Sets);
-
-        Assert.Equal(width == 2076, shop.IsTwoColumns);
+        Assert.All(EveryBuild, extras => Assert.Equal(width == 2076, ShopLayout.Of(new ScreenShape(width, height), Packs, Sets, extras).IsTwoColumns));
     }
 
     [Fact]
     public void A_tall_phone_draws_the_shop_at_its_full_size_and_the_design_phone_gives_the_gaps_up_first()
     {
-        Assert.Equal(1f, ShopLayout.Of(new ScreenShape(1080, 2340), Packs, Sets).Share, precision: 4);
-        Assert.Equal(1f, ShopLayout.Of(new ScreenShape(1080, 2424), Packs, Sets).Share, precision: 4);
+        Assert.Equal(1f, ShopLayout.Of(new ScreenShape(1080, 2340), Packs, Sets, ShopExtras.FreeStrip).Share, precision: 4);
+        Assert.Equal(1f, ShopLayout.Of(new ScreenShape(1080, 2424), Packs, Sets, ShopExtras.FreeStrip).Share, precision: 4);
 
-        ShopLayout tight = ShopLayout.Of(new ScreenShape(1080, 1920), Packs, Sets);
+        ShopLayout tight = ShopLayout.Of(new ScreenShape(1080, 1920), Packs, Sets, ShopExtras.FreeStrip);
         Assert.True(tight.Share < 1f, "the design phone has no room for the shop at its full size with its least gaps");
         Assert.True(tight.Sign.Bottom - tight.Panel(ShopPanel.Coins).Top < 5.01f, "the gaps did not give way before the column was drawn smaller");
     }
@@ -88,7 +107,7 @@ public class ShopLayoutTests
     [MemberData(nameof(EveryScreen))]
     public void Nothing_of_the_shop_overlaps_and_all_of_it_lies_between_the_wallet_row_and_the_bar(int width, int height, int top, int bottom)
     {
-        Assert.All(WithAndWithoutTheRestoreRow, hasRestore => NothingOverlaps(ShopLayout.Of(new ScreenShape(width, height, top, bottom), Packs, Sets, hasRestore)));
+        Assert.All(EveryBuild, extras => NothingOverlaps(ShopLayout.Of(new ScreenShape(width, height, top, bottom), Packs, Sets, extras)));
     }
 
     private static void NothingOverlaps(ShopLayout shop)
@@ -115,7 +134,7 @@ public class ShopLayoutTests
     [MemberData(nameof(EveryScreen))]
     public void Every_button_is_held_at_least_38_points_high_inside_its_panel_and_apart_from_the_others(int width, int height, int top, int bottom)
     {
-        Assert.All(WithAndWithoutTheRestoreRow, hasRestore => EveryButtonIsHeld(ShopLayout.Of(new ScreenShape(width, height, top, bottom), Packs, Sets, hasRestore)));
+        Assert.All(EveryBuild, extras => EveryButtonIsHeld(ShopLayout.Of(new ScreenShape(width, height, top, bottom), Packs, Sets, extras)));
     }
 
     private static void EveryButtonIsHeld(ShopLayout shop)
@@ -123,7 +142,7 @@ public class ShopLayoutTests
         Box[] buttons = shop.Buttons.ToArray();
         Box[] panels = shop.PanelsShown.Select(shop.Panel).ToArray();
 
-        Assert.Equal(Packs + Sets + 1, buttons.Length);
+        Assert.Equal(Packs + Sets + (shop.Extras.HasFlag(ShopExtras.FreeStrip) ? 1 : 0), buttons.Length);
         Assert.All(buttons, button =>
         {
             Assert.True(button.Height >= 38f, $"a button of {button.Height:0.#} points is too low for a finger");
@@ -143,7 +162,7 @@ public class ShopLayoutTests
     public void Packs_stand_as_a_centred_row_and_a_shelf_gives_each_disc_an_equal_column()
     {
         const int ThreePacks = 3;
-        ShopLayout shop = ShopLayout.Of(new ScreenShape(1080, 2340), ThreePacks, Sets);
+        ShopLayout shop = ShopLayout.Of(new ScreenShape(1080, 2340), ThreePacks, Sets, ShopExtras.FreeStrip);
 
         Assert.Equal(ShopLayout.PanelWidth / 2f, ShopLayout.PackMiddle(1, ThreePacks), precision: 3);
         Assert.Equal(ShopLayout.PanelWidth - ShopLayout.PackMiddle(2, ThreePacks), ShopLayout.PackMiddle(0, ThreePacks), precision: 3);
@@ -156,9 +175,9 @@ public class ShopLayoutTests
     [Fact]
     public void A_shop_without_goods_or_with_more_packs_than_a_row_holds_is_refused()
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => ShopLayout.Of(new ScreenShape(1080, 2340), 0, Sets));
-        Assert.Throws<ArgumentOutOfRangeException>(() => ShopLayout.Of(new ScreenShape(1080, 2340), ShopLayout.MostPacks + 1, Sets));
-        Assert.Throws<ArgumentOutOfRangeException>(() => ShopLayout.Of(new ScreenShape(1080, 2340), Packs, 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ShopLayout.Of(new ScreenShape(1080, 2340), 0, Sets, ShopExtras.None));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ShopLayout.Of(new ScreenShape(1080, 2340), ShopLayout.MostPacks + 1, Sets, ShopExtras.None));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ShopLayout.Of(new ScreenShape(1080, 2340), Packs, 0, ShopExtras.None));
     }
 
     private static bool Overlap(Box one, Box other) =>

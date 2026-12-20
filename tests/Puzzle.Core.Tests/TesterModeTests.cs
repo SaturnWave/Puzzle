@@ -41,7 +41,7 @@ public class TesterModeTests
     public void Only_a_build_whose_marks_say_it_is_a_test_build_has_the_tester_mode()
     {
         Assert.True(TesterMode.IsOfferedBy(AdSource.Simulated, RealMoneySales.NotAvailable));
-        Assert.False(TesterMode.IsOfferedBy((AdSource)1, RealMoneySales.NotAvailable));
+        Assert.False(TesterMode.IsOfferedBy(AdSource.None, RealMoneySales.NotAvailable));
         Assert.False(TesterMode.IsOfferedBy(AdSource.Simulated, RealMoneySales.ThroughTheStore));
         Assert.False(TesterMode.IsOfferedBy(AdSource.Simulated, RealMoneySales.ComingSoon));
     }
@@ -51,7 +51,7 @@ public class TesterModeTests
     {
         Assert.Equal(WalletHandling.Normal, TesterMode.HandlingFor(DeviceSettings.Default, AdSource.Simulated, RealMoneySales.NotAvailable));
         Assert.Equal(WalletHandling.Unlimited, TesterMode.HandlingFor(TurnedOn, AdSource.Simulated, RealMoneySales.NotAvailable));
-        Assert.Equal(WalletHandling.Normal, TesterMode.HandlingFor(TurnedOn, (AdSource)1, (RealMoneySales)1));
+        Assert.Equal(WalletHandling.Normal, TesterMode.HandlingFor(TurnedOn, AdSource.None, RealMoneySales.ThroughTheStore));
     }
 
     [Fact]
@@ -192,7 +192,7 @@ public class TesterModeTests
     {
         DeviceView off = PhoneWith(DeviceSettings.Default, AdSource.Simulated);
         DeviceView on = PhoneWith(TurnedOn, AdSource.Simulated);
-        DeviceView onInAnotherBuild = PhoneWith(TurnedOn, (AdSource)1);
+        DeviceView onInAnotherBuild = PhoneWith(TurnedOn, AdSource.None);
 
         Assert.Equal(new[] { DeviceSetting.Sound, DeviceSetting.Music, DeviceSetting.Vibration, DeviceSetting.Statistics }, off.SettingRows);
         Assert.Equal(new[] { DeviceSetting.Sound, DeviceSetting.Music, DeviceSetting.Vibration, DeviceSetting.Statistics, DeviceSetting.TesterMode }, on.SettingRows);

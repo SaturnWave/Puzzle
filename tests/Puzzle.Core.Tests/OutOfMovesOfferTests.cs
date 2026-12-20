@@ -134,6 +134,19 @@ public class OutOfMovesOfferTests
     }
 
     [Fact]
+    public void A_game_that_shows_no_ads_takes_coins_alone_and_an_ad_asks_nothing_of_the_engine()
+    {
+        ExtraMovesRules coinsAlone = Rules(InABuildWithoutAds).ExtraMoves;
+        ExtraMovesTerms terms = coinsAlone.TermsFor(HoldingCoins(900).Wallet, Today);
+        Game game = OutOfMoves();
+
+        Assert.IsType<OfferAnswer.CannotPay>(OutOfMovesOffer.Take(game, ExtraMovesPayment.ByAd, terms));
+        Assert.True(OutOfMovesOffer.IsMadeIn(game));
+        Assert.IsType<OfferAnswer.MovesGiven>(OutOfMovesOffer.Take(game, ExtraMovesPayment.ByCoins, terms));
+        Assert.Equal((GameStatus.Playing, ExtraMovesOffer.Moves), (game.Status, game.MovesLeft));
+    }
+
+    [Fact]
     public void Coins_short_of_the_price_ask_nothing_of_the_engine_and_charge_nothing()
     {
         Game game = OutOfMoves();
@@ -293,6 +306,9 @@ public class OutOfMovesOfferTests
         Assert.Equal(ResultCardLayout.ButtonsWidth, ResultCardLayout.TakeForCoinsWidth + ResultCardLayout.GapBetweenButtons + ResultCardLayout.TakeForAnAdWidth);
         Assert.Equal(164f, ResultCardLayout.TakeForAnAdWidth);
 
+        // A game that shows no ads has the green button alone, in the middle: wider than in the pair, inside the pair's width.
+        Assert.InRange(ResultCardLayout.TakeForCoinsAloneWidth, ResultCardLayout.TakeForCoinsWidth, ResultCardLayout.ButtonsWidth);
+
         IReadOnlyList<(float Picture, float NumberLeft)> three = ResultCardLayout.GoalsLeftRow(new[] { 18f, 36f, 18f });
         float left = three[0].Picture - ResultCardLayout.GoalLeftSize / 2f;
         float right = three[2].NumberLeft + 18f;
@@ -324,6 +340,7 @@ public class OutOfMovesOfferTests
         Assert.Equal("0 sn", AdWords.SecondsLeft(ad.SecondsLeft));
         Assert.Throws<ArgumentOutOfRangeException>(() => ad.Advance(-0.1f));
         Assert.Throws<ArgumentOutOfRangeException>(() => Ads.Show((AdSource)7));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Ads.Show(AdSource.None));
         Assert.Equal("Ödülün: +5 hamle", AdWords.ItPaysFor(new AdPrize.ExtraMoves()));
         Assert.Equal("Ödülün: +4 altın", AdWords.ItPaysFor(new AdPrize.CoinsInTheShop(new Coins(4))));
     }

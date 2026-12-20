@@ -22,7 +22,7 @@
 
 **Yayın yolu (karar 2026-10-05).** Önce APK ile kapalı test (proje sahibi ve birkaç kişi), sonra doğrudan dünya geneli; sınırlı ülke yayını yok. Bu yüzden yayın öncesi zorluk bilerek yumuşak tutulur (Tasarım §20).
 
-**İş modeli.** Ücretsiz oyun, uygulama içi satın alma (booster, ekstra hamle, altın) ve isteğe bağlı ödüllü reklam (Tasarım §19). Bugünkü derlemede gerçek parayla hiçbir şey satılmaz ve reklam yalnızca bir canlandırmadır; ayar dosyası derlemenin bunu açıkça beyan etmesini ister (`build.ads: simulated`, `build.realMoneyPurchases: notAvailable`).
+**İş modeli.** Ücretsiz oyun, uygulama içi satın alma (booster, ekstra hamle, altın) ve isteğe bağlı ödüllü reklam (Tasarım §19). İlk herkese açık sürümde (versionCode 4, karar 2026-12-20) gerçek parayla hiçbir şey satılmaz ve reklam yoktur; ikisi ilk güncellemede gelir. Ayar dosyası derlemenin bunu açıkça beyan etmesini ister (`build.ads: none`, `build.realMoneyPurchases: comingSoon`).
 
 **Etik sınırlar** (Tasarım §17, §19). Bunlar ürün kararıdır, motorda ve ayarlarda korunur:
 
@@ -80,7 +80,7 @@ Oyuncunun en çok 5 canı vardır; 30 dakikada bir can dolar. Can yalnızca kay�
 
 ### Altın, booster'lar ve "+5 hamle"
 
-**Altın (coin)** booster, "+5 hamle" ve ileride yan koleksiyon parçaları için harcanır. Kazanma yolları: bitiş şöleni (kalan hamle başına 4), tamamlanan tablo (80), reklam izlemek (4, günde 3 kez). Bölüm kazanmanın sabit ödülü ve günlük altın ödülü yoktur (Tasarım §25).
+**Altın (coin)** booster, "+5 hamle" ve ileride yan koleksiyon parçaları için harcanır. Kazanma yolları: bitiş şöleni (kalan hamle başına 4), tamamlanan tablo (80), gerçek reklamlar gelince reklam izlemek (4, günde 3 kez). Bölüm kazanmanın sabit ödülü ve günlük altın ödülü yoktur (Tasarım §25).
 
 **Booster'lar.** Yedi tür vardır. Bölüm öncesi üç booster bölüm başı kartında seçilir (bir denemeye üçü birden alınabilir) ve ilk hamlede harcanır. Bölüm içi dört booster hamle saymaz. Hiçbir şeyi değiştirmeyecek bir kullanım reddedilir ve booster harcanmaz. Botlar kalibrasyonda booster kullanmaz: zorluk booster'sız ölçülür, booster oyuncu için gerçek bir avantaj olarak kalır (Tasarım §18).
 
@@ -94,7 +94,7 @@ Oyuncunun en çok 5 canı vardır; 30 dakikada bir can dolar. Can yalnızca kay�
 | Dikey fırça | Bölüm içi | Bir sütunu vurur | 700 (yer tutucu) |
 | Paleti karıştır | Bölüm içi | Tahtayı yeniden dizer (taş boyamaz) | 300 (yer tutucu) |
 
-**"+5 hamle" teklifi.** Hamlesi biten oyuncu 5 hamle daha alabilir: günde 3 kez reklamla ücretsiz, sonra 900 altın. Bir denemede bir kez alınır; tahtada hamle kalmadıysa önce karıştırılır, karıştırmayla da hamle çıkmayan tahtaya teklif satılmaz (Tasarım §19). Zorluk teklifsiz limite göre ayarlanır; raporlar limit+5'teki kazanma oranını da gösterir.
+**"+5 hamle" teklifi.** Hamlesi biten oyuncu 900 altına 5 hamle daha alabilir. Gerçek reklamlar gelince günde 3 kez reklamla ücretsiz olacak; ilk herkese açık sürümde reklam yok. Bir denemede bir kez alınır; tahtada hamle kalmadıysa önce karıştırılır, karıştırmayla da hamle çıkmayan tahtaya teklif satılmaz (Tasarım §19). Zorluk teklifsiz limite göre ayarlanır; raporlar limit+5'teki kazanma oranını da gösterir.
 
 **Hoş geldin hediyesi.** Yeni oyuncu 200 altın ve her booster'dan 3 (toplam 21) ile başlar (karar 2026-10-14; Tasarım §25).
 
@@ -120,9 +120,9 @@ Dikey tablolarda dizilim 90 derece döner. Müzenin onarımı hafiftir: tamamlan
 3. **Tahta ekranı:** solda "BÖLÜM N" ve hedefler, sağda "PARÇA k / m" ve tablonun örtülü küçük kopyası (kazanılacak parça yaldızla aydınlanır), hamle madalyonu, altta ahşap raf. Rafın beş yerinden biri duraklatmadır, dördünde bölüm içi booster'lar durur: spatula, satır fırçası, sütun fırçası, karıştırma. Bunlar 7., 12., 16. ve 20. bölümde birer birer açılır. Bir booster tek dokunuşla seçilir ve hedefe dokununca uygulanır; hamle saymaz, ama denemeyi başlatır.
 4. **Duraklatma** çıkma kartını açar; kart çıkmanın bedelini söyler (hamleden sonra bir can, önce hiçbir şey).
 5. **Kazanma kartı:** şölenden sonra kazanılan parça bir oyukta, ilerleme noktaları, sayarak artan "+N" altın ve "Kalan N hamle fırçaya dönüştü". "Devam" salona döner; yeni parça yapbozda yerleştirilir.
-6. **Hamle bitince:** hedefler kalmışsa "+5 hamle" teklifi gelir (900 altın ya da günde 3 ücretsiz reklam; denemede bir kez). "Vazgeç" bir can götürür ve kaybetme kartını açar; "Tekrar dene" aynı bölümün kartına götürür.
+6. **Hamle bitince:** hedefler kalmışsa "+5 hamle" teklifi gelir (900 altın; gerçek reklamlar gelince günde 3 kez de reklamla; denemede bir kez). "Vazgeç" bir can götürür ve kaybetme kartını açar; "Tekrar dene" aynı bölümün kartına götürür.
 
-**Müzenin dört yeri:** çubukta Mağaza, Koleksiyon, Müze (salon) ve Harita. Mağazada altın paketleri "Yakında" (test sürümü parayla satış yapmaz), iki booster seti ve günde 3 reklamla 4'er altın var. Salondaki "Hediye" çerçevesi takvim gününde bir booster verir; bir tablonun son parçası 80 altın ve bir booster getirir. Cüzdan satırındaki çark ayarlar kartını açar: Dil (Türkçe), Gizlilik ve veri (deneme kayıtlarının sayısı ve "Kayıtları sil"), Destek (oyuncu kimliği, sürüm, kayıt dosyasının yeri). Ses ve Titreşim anahtarları yer tutucu sesleri ve kısa titreşim tıklarını açıp kapatır. Müzenin dört sayfası arasında sola-sağa kaydırarak geçilir; koleksiyonda oda plaketinde kaydırmak odayı değiştirir. Oyun 13 dil konuşuyor (İngilizce, Türkçe, Korece, Almanca, Fransızca, İspanyolca, Brezilya Portekizcesi, İtalyanca, Endonezce, Rusça, Japonca, iki Çince); ilk dil telefonun dilinden gelir, ayarlardaki dil kartından değişir. Çeviriler makine çevirisi, yayından önce ana dili olan biri okuyacak. Her yerde tek bir genel müzik çalar (proje sahibinin Suno parçası); ayarlarda "Müzik" anahtarı var. Harita sayfası gerçek bir dünya haritası: tablolar yapıldıkları ya da gösterdikleri yerde, dönemler bir şeritte, ileri dönemler örtülü resimlerle görülebilir. Test sürümünde gizli bir test modu var (Destek kartında sürüm satırına 7 dokunuş): altın ve can sınırsız olur, denemeler kayıtta işaretlenir. Takvim ve etkinlik çerçeveleri tasarım tuvalinde çizili, istemcide henüz yok. Tahta dururken 8 saniye dokunulmazsa ipucu çıkar: iki taş parlar (denemede en çok 3). İlk bölümlerde öğretici hedefi, ilk eşleşmeyi, dörtlüyü, beşliyi, engelleri ve yapbozu bir kez gösterir. Bölüm içi booster'lar açıldıkları bölümde bir kez bedava ve elle kullandırılır; bir booster'a basılı tutmak etkisini küçük bir tahtada canlandırır.
+**Müzenin dört yeri:** çubukta Mağaza, Koleksiyon, Müze (salon) ve Harita. Mağazada altın paketleri ("Yakında": bu sürüm parayla satış yapmaz) ve iki booster seti var; reklamla altın gerçek reklamlarla gelir. Salondaki "Hediye" çerçevesi takvim gününde bir booster verir; bir tablonun son parçası 80 altın ve bir booster getirir. Cüzdan satırındaki çark ayarlar kartını açar: Dil (Türkçe), Gizlilik ve veri (deneme kayıtlarının sayısı ve "Kayıtları sil"), Destek (oyuncu kimliği, sürüm, kayıt dosyasının yeri). Ses ve Titreşim anahtarları yer tutucu sesleri ve kısa titreşim tıklarını açıp kapatır. Müzenin dört sayfası arasında sola-sağa kaydırarak geçilir; koleksiyonda oda plaketinde kaydırmak odayı değiştirir. Oyun 13 dil konuşuyor (İngilizce, Türkçe, Korece, Almanca, Fransızca, İspanyolca, Brezilya Portekizcesi, İtalyanca, Endonezce, Rusça, Japonca, iki Çince); ilk dil telefonun dilinden gelir, ayarlardaki dil kartından değişir. Çeviriler makine çevirisi, yayından önce ana dili olan biri okuyacak. Her yerde tek bir genel müzik çalar (proje sahibinin Suno parçası); ayarlarda "Müzik" anahtarı var. Harita sayfası gerçek bir dünya haritası: tablolar yapıldıkları ya da gösterdikleri yerde, dönemler bir şeritte, ileri dönemler örtülü resimlerle görülebilir. Test sürümünde gizli bir test modu var (Destek kartında sürüm satırına 7 dokunuş): altın ve can sınırsız olur, denemeler kayıtta işaretlenir. Takvim ve etkinlik çerçeveleri tasarım tuvalinde çizili, istemcide henüz yok. Tahta dururken 8 saniye dokunulmazsa ipucu çıkar: iki taş parlar (denemede en çok 3). İlk bölümlerde öğretici hedefi, ilk eşleşmeyi, dörtlüyü, beşliyi, engelleri ve yapbozu bir kez gösterir. Bölüm içi booster'lar açıldıkları bölümde bir kez bedava ve elle kullandırılır; bir booster'a basılı tutmak etkisini küçük bir tahtada canlandırır.
 
 ## 3. İçerik
 
@@ -221,11 +221,11 @@ Fiyatlar ve ödüller elle tahmin edilmez; bir **ekonomi simülatörü** botlar�
 | Bitiş şöleni | Kalan hamle başına 4 altın | Öneri, yürürlükte |
 | Tablo tamamlama | 80 altın ve sıradaki booster | Öneri ve varsayım |
 | Günlük ödül | Sıradaki booster, altın yok | Varsayım |
-| "+5 hamle" | 900 altın; günde 3 kez reklamla ücretsiz | Öneri, yürürlükte |
+| "+5 hamle" | 900 altın; gerçek reklamlar gelince günde 3 kez reklamla ücretsiz | Öneri, yürürlükte; reklamsız ilk sürüm karar (2026-12-20) |
 | Bölüm öncesi booster'lar | Renk bombası 500, roket ve bomba 200, "+3 hamle" 200 | Öneri, yürürlükte |
 | Bölüm içi booster'lar | 400 / 700 / 700 / 300 | Yer tutucu (ölçülmedi) |
 | Hoş geldin hediyesi | 200 altın ve her booster'dan 3 | Karar (2026-10-14) |
-| Reklamla altın | 4 altın, günde 3 kez | 4: karar; günde 3: yer tutucu |
+| Reklamla altın | 4 altın, günde 3 kez; ilk herkese açık sürümde yok | 4: karar; günde 3: yer tutucu |
 | Mağaza | Altın paketleri 500 / 1.200 / 2.500 (satışta değil); booster setleri 900 ve 6.300 altın | Yer tutucu |
 | Yan koleksiyon parçası | Oyunla kazanılan altınla alınır; fiyat 300 | Karar (2026-10-14); fiyat yer tutucu |
 
@@ -234,7 +234,7 @@ Fiyatlar ve ödüller elle tahmin edilmez; bir **ekonomi simülatörü** botlar�
 Üç parçadır (`Puzzle.Economy`, `puzzle economy`):
 
 1. **Ölçüm** (`puzzle economy measure`): beceri karışımındaki botlar (45., 55. ve 65. basamak) her bölümü kendi havuzunda limitin ötesine kadar oynar; düz tahtada ve özel taşla başlayan iki booster'la. 862.512 oyun, yaklaşık 13 dakika. "+3" ve "+5" ayrıca oynanmaz, saklı oyunun üstünde hesaplanır.
-2. **Ayar dosyası:** `economy/default.json` ve tek bir alanı değiştiren sekiz değişken (`sessions-6-minutes`, `sessions-20-minutes`, `sessions-60-minutes`, `one-life`, `life-every-16-hours`, `no-offers`, `extra-moves-1800`, `no-welcome-gift`).
+2. **Ayar dosyası:** `economy/default.json` ve tek bir alanı değiştiren dokuz değişken (`sessions-6-minutes`, `sessions-20-minutes`, `sessions-60-minutes`, `one-life`, `life-every-16-hours`, `no-offers`, `extra-moves-1800`, `no-welcome-gift`, `no-ads`).
 3. **Simülasyon** (`puzzle economy run`, `compare`): 4.000 sanal ücretsiz oyuncuyu gün, oturum, can, altın ve booster üzerinden yürütür; oyun oynamaz, saklı oyunlara bakar. Raporlar `out/economy/<ad>` altına yazılır.
 
 **Seçilen ayarlarla sonuç** (hoş geldin hediyesiyle):
@@ -249,6 +249,7 @@ Fiyatlar ve ödüller elle tahmin edilmez; bir **ekonomi simülatörü** botlar�
 - Ortalama oyuncu günde yaklaşık 34 dakika oynar; 1000 bölüm yaklaşık 13 hafta sürer. Kesesi her zaman 4–7 "+5" değerindedir.
 - Hiçbir bölüm duvar değildir: ilk simülasyonda (2026-10-13) bölüm başına ortalama deneme Kolay 1,05, Normal 1,15, Zor 1,43, Süper Zor 1,80 çıktı.
 - Hoş geldin hediyesi hızı değiştirmez, keseye 200–400 altın ekler; en çok zayıf oyuncuya yarar.
+- Reklamsız oyunda (`no-ads`, ilk herkese açık sürüm) ortalama oyuncu 100. bölüme yine 8. günde, 1000. bölüme 90 yerine 98. günde gelir. Kesesi ise çoğu zaman bir "+5"ten azdır (Tasarım §25).
 
 ### Denge politikası (2026-10-14)
 
@@ -411,7 +412,7 @@ Tam liste ve seçenekler: Tasarım §9, §20, §23, §24, §25.
 - **Sürekli entegrasyon:** GitHub Actions (`.github/workflows/ci.yml`) her PR'da ve `main`'e her gönderimde Linux'ta derler, testleri koşar ve bölüm dosyalarını denetler (`puzzle validate levels`).
 - **Betik testleri:** `node --test` ile ekonomi paketi (`tools/unity/economy-pack.test.mjs`), taş paleti ve çerçeve çizgisi (`tools/web-theme/*.test.mjs`).
 - **Çalışma ortamları arası eşitlik:** dört örnek bölüm üçer tohumla sonuna kadar oynatılır; .NET (`EngineTraceTests`) ve Unity (`EngineSmokeTest`) aynı satırları vermek zorundadır (`tests/fixtures/engine-trace.txt`).
-- **Unity denetimleri** (komut satırından): `ProjectSetup`, `EngineSmokeTest`, `EconomyCheck`, `FinaleCheck`, `PlayModeCheck`, `TouchWhileMovingCheck`, `ProgressFileCheck`, `AttemptLogCheck`, `PaintingFormatCheck`, `MuseumReport` ve ekran yürüyüşü (`GameWalk`, `ScreenShots -screenWalk`). Görüntü araçları: `RenderHarness`, `Storyboard`, `FinaleStory`, `DesignPairs` (ekran tasarım çizimiyle yan yana), yazı ve çizim föyleri.
+- **Unity denetimleri:** `tools/unity/Invoke-UnityChecks.ps1` geçen ya da kalan bütün denetimleri sırayla koşar (proje kurulumu ve 18 denetim: motor, ekonomi, kayıtlar, booster'lar, teklif, bulut, izin, final, dokunuş, dönme, bellek, satın alma, müzik). Mağaza paketi hepsi geçmeden derlenmez. Elle koşulanlar: `MuseumReport` ve ekran yürüyüşü (`GameWalk`, `ScreenShots -screenWalk`). Görüntü araçları: `RenderHarness`, `Storyboard`, `FinaleStory`, `DesignPairs` (ekran tasarım çizimiyle yan yana), yazı ve çizim föyleri.
 - **Ekonomi koruması:** denge politikası testleri (`EconomyBalancePolicyTests`), ayar dosyasının okunması (`EconomyFileTests`), oyunun kuralları ile simülatörün aynı cevabı vermesi (`MetaAgainstTheSimulatorTests`), Unity'nin paketi yazıldığı gibi okuması (`EconomyCheck`) ve simülatörün saklı ölçümü bu derlemeyle yeniden oynayıp kabul etmesi.
 - **Bölümlerin bağımsız ölçümü:** her derlemeden sonra `puzzle ladder` bölümleri üreticinin görmediği oyunlarla ölçer; rapor ile bağımsız ölçüm karşılaştırılır.
 - **Telefon test planı:** yalnızca gerçek bir telefonda kanıtlanabilecek davranışlar ve bilinen açıklar [PHONE_TESTS.md](PHONE_TESTS.md) belgesindedir: tam test turunun sırası, bilinen açıklar (A01–A41) ve telefon testleri (T01–T403). Testler proje sahibinin Pixel 9 Pro Fold'unda, zamanı gelince hepsi birden koşulacak.

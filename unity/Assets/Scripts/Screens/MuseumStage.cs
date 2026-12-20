@@ -454,7 +454,7 @@ namespace Puzzle.Client.Screens
         /// <summary>What the hall's gift frame shows: whether a gift waits, and what its pill says; nothing on another page.</summary>
         public (bool Waits, string Says)? GiftShown => _page is HomePage { Gift: GiftFrame gift } ? (gift.ShowsAGiftWaiting, gift.Says) : ((bool, string)?)null;
 
-        /// <summary>The pixels in the middle of the shop's buttons: a pack's, a set's (lit or dimmed), the free strip's; nothing on another page.</summary>
+        /// <summary>The pixels in the middle of the shop's buttons: a pack's, a set's (lit or dimmed), the free strip's; nothing on another page, nor for the free strip of a shop without one.</summary>
         public Vector2? ShopPackPixel(int pack) => _page is ShopPage shop ? PixelWhileListening(shop.PackButtonMiddle(pack)) : null;
 
         public Vector2? ShopSetPixel(int set) => _page is ShopPage shop ? PixelWhileListening(shop.SetButtonMiddle(set)) : null;
@@ -475,7 +475,7 @@ namespace Puzzle.Client.Screens
         /// <summary>True while the shop's set's button is lit; false while it is dimmed, and on another page.</summary>
         public bool IsShopSetLit(int set) => _page is ShopPage shop && shop.IsSetButtonLit(set);
 
-        /// <summary>True while the shop's free strip offers an ad: the day has one left; false otherwise, and on another page.</summary>
+        /// <summary>True while the shop's free strip offers an ad: the day has one left; false otherwise, in a shop without the strip, and on another page.</summary>
         public bool ShopOffersAnAd => _page is ShopPage { OffersAnAd: true };
 
         /// <summary>The pixel in the middle of the wallet row's gear, which opens the settings; nothing while the page's controls are not pressed.</summary>
@@ -1153,7 +1153,7 @@ namespace Puzzle.Client.Screens
                     Hang(
                         NoticeCard.Create(
                             _root.transform, _art, ShopWords.PacksTitle, new NoticeExhibit.Mark(GalleryArt.CoinChest, NoticeMarkSize), ShopWords.NotOnSaleIn(_device.RealMoney),
-                            ShopWords.WhereCoinsComeFrom),
+                            ShopWords.WhereCoinsComeFrom(_shop)),
                         roomIsDark: false);
                     break;
                 case MuseumPress.BuyFromTheStore buy:
@@ -1623,7 +1623,7 @@ namespace Puzzle.Client.Screens
                 case WalletAnswer.Refused { Why: WalletRefusal.CoinsShort coinsShort } when request is WalletRequest.BuyASet set:
                     return NoticeCard.Create(
                         _root.transform, _art, ShopWords.CoinsShortTitle, new NoticeExhibit.Mark(GalleryArt.CoinPile, NoticeMarkSize),
-                        ShopWords.CoinsShortFor(set.Set, coinsShort.Missing), ShopWords.GatherCoins, raisedBy);
+                        ShopWords.CoinsShortFor(set.Set, coinsShort.Missing), ShopWords.GatherCoins(_shop), raisedBy);
                 case WalletAnswer.Refused { Why: WalletRefusal.CoinsShort _ }:
                     return null; // the card that offered one booster dims its button and says so itself
                 case WalletAnswer.Refused { Why: WalletRefusal.NoAdLeftToday _ }:

@@ -27,7 +27,8 @@ namespace Puzzle.Client.Gallery
     /// green button leads on with the levels, and the blue one beside it to the jigsaw while pieces the player has won
     /// wait to be placed, else the teal one to the museum's hall. The card of a game out of moves is the canvas' too
     /// (LoseTR): the +5 in the alcove, "Az kaldı!" or a plain line over the goals that are left, the green button that
-    /// pays coins with the price in its pill, the blue one that plays an ad, and "Vazgeç" with what giving up costs; a
+    /// pays coins with the price in its pill, the blue one that plays an ad where the game offers ads (where it offers
+    /// none the green one stands alone in the middle), and "Vazgeç" with what giving up costs; a
     /// button the player's terms do not allow says why and is dimmed. The card of a level lost for good and the
     /// question whether to leave have no drawing and keep the won card's rhythm: what is left of the goals in the
     /// alcove, the level and its attempt, a line about the alcove, the heart on its pill with the life it costs, and
@@ -155,8 +156,8 @@ namespace Puzzle.Client.Gallery
         /// <summary>The middle of the offer's green button, which pays coins for the moves, dimmed or not; nothing on any other card.</summary>
         public Vector2? TakeForCoinsMiddle => _offer is OfferButtons offer ? _card.InTheLayout(offer.ForCoins.Middle) : (Vector2?)null;
 
-        /// <summary>The middle of the offer's blue button, which plays an ad for them, dimmed or not; nothing on any other card.</summary>
-        public Vector2? TakeForAnAdMiddle => _offer is OfferButtons offer ? _card.InTheLayout(offer.ForAnAd.Middle) : (Vector2?)null;
+        /// <summary>The middle of the offer's blue button, which plays an ad for them, dimmed or not; nothing in a game that offers no ads, and on any other card.</summary>
+        public Vector2? TakeForAnAdMiddle => _offer?.ForAnAd is PushButton forAnAd ? _card.InTheLayout(forAnAd.Middle) : (Vector2?)null;
 
         /// <summary>The middle of the offer's "Vazgeç"; nothing on any other card.</summary>
         public Vector2? GiveUpMiddle => _offer is OfferButtons offer ? _card.InTheLayout(offer.GiveUp.Middle) : (Vector2?)null;
@@ -418,10 +419,10 @@ namespace Puzzle.Client.Gallery
         }
 
         /// <summary>
-        /// The offer's ways out (LoseTR): the green button that pays coins, with the price in its pill; the blue one
-        /// that plays an ad, its triangle before its words; and under the rule "Vazgeç", underlined, with the heart
-        /// and the life giving up costs. A way to pay the player's terms do not allow says why and is dimmed, and so
-        /// takes no finger.
+        /// The offer's ways out (LoseTR): the green button that pays coins, with the price in its pill; beside it,
+        /// where the game offers ads, the blue one that plays an ad, its triangle before its words; and under the rule
+        /// "Vazgeç", underlined, with the heart and the life giving up costs. A way to pay the player's terms do not
+        /// allow says why and is dimmed, and so takes no finger; one the game does not have is not there.
         /// </summary>
         private sealed class OfferButtons : IDisposable
         {
@@ -429,29 +430,36 @@ namespace Puzzle.Client.Gallery
             {
                 Terms = terms;
                 HangingCard<ResultChoice> card = panel._card;
+                float row = ResultCardLayout.RowOf(ResultCardKind.OutOfMoves, CardRowContent.Buttons).Top + ResultCardLayout.ButtonHeight / 2f;
                 ForCoins = PushButton.WithAPrice(
                     "Take the moves for coins", card.Content, panel._art, ButtonLook.Green, ResultWords.TakeTheMovesForCoins(terms), ResultWords.PriceOfTheMoves(terms),
-                    ResultCardLayout.TakeForCoinsWidth, TakeForCoinsLabelSize, DrawOrder.CardArt, DrawOrder.CardLettering);
-                ForAnAd = PushButton.WithAGlyph(
-                    "Take the moves for an ad", card.Content, panel._art, ButtonLook.Blue, ResultWords.TakeTheMovesForAnAd(terms), GalleryArt.GlyphPlay, PlayGlyphWidth,
-                    ResultCardLayout.TakeForAnAdWidth, TakeForAnAdLabelSize, DrawOrder.CardArt, DrawOrder.CardLettering);
-                float row = ResultCardLayout.RowOf(ResultCardKind.OutOfMoves, CardRowContent.Buttons).Top + ResultCardLayout.ButtonHeight / 2f;
-                (float forCoins, float forAnAd) = ResultCardLayout.ButtonMiddles(ResultCardLayout.TakeForCoinsWidth);
-                ForCoins.Place(panel.At(forCoins, row));
-                ForAnAd.Place(panel.At(forAnAd, row));
+                    terms.OffersAds ? ResultCardLayout.TakeForCoinsWidth : ResultCardLayout.TakeForCoinsAloneWidth, TakeForCoinsLabelSize, DrawOrder.CardArt, DrawOrder.CardLettering);
+                card.Listen(ForCoins, ResultChoice.TakeTheMovesForCoins);
+                if (terms.OffersAds)
+                {
+                    ForAnAd = PushButton.WithAGlyph(
+                        "Take the moves for an ad", card.Content, panel._art, ButtonLook.Blue, ResultWords.TakeTheMovesForAnAd(terms), GalleryArt.GlyphPlay, PlayGlyphWidth,
+                        ResultCardLayout.TakeForAnAdWidth, TakeForAnAdLabelSize, DrawOrder.CardArt, DrawOrder.CardLettering);
+                    card.Listen(ForAnAd, ResultChoice.TakeTheMovesForAnAd);
+                    (float forCoins, float forAnAd) = ResultCardLayout.ButtonMiddles(ResultCardLayout.TakeForCoinsWidth);
+                    ForCoins.Place(panel.At(forCoins, row));
+                    ForAnAd.Place(panel.At(forAnAd, row));
+                }
+                else
+                {
+                    ForCoins.Place(panel.At(0f, row));
+                }
 
                 GiveUp = new TextLink("Give up", card.Content, panel._art, ResultWords.GiveUp, ResultWords.GiveUpCosts(offer, panel._handling), DrawOrder.CardLettering);
                 GiveUp.Place(panel.At(0f, ResultCardLayout.RowOf(ResultCardKind.OutOfMoves, CardRowContent.GiveUp).Middle));
-
-                card.Listen(ForCoins, ResultChoice.TakeTheMovesForCoins);
-                card.Listen(ForAnAd, ResultChoice.TakeTheMovesForAnAd);
                 card.Listen(GiveUp, ResultChoice.GiveUp);
                 ShowWhatTheTermsAllow();
             }
 
             public PushButton ForCoins { get; }
 
-            public PushButton ForAnAd { get; }
+            /// <summary>The button that plays an ad; nothing in a game that offers none. Whether it does never changes while a card hangs.</summary>
+            public PushButton? ForAnAd { get; }
 
             public TextLink GiveUp { get; }
 
@@ -467,7 +475,7 @@ namespace Puzzle.Client.Gallery
                 Terms = terms;
                 ForCoins.Say(ResultWords.TakeTheMovesForCoins(terms));
                 ForCoins.SayPrice(ResultWords.PriceOfTheMoves(terms));
-                ForAnAd.Say(ResultWords.TakeTheMovesForAnAd(terms));
+                ForAnAd?.Say(ResultWords.TakeTheMovesForAnAd(terms));
                 ShowWhatTheTermsAllow();
             }
 
@@ -476,7 +484,7 @@ namespace Puzzle.Client.Gallery
             private void ShowWhatTheTermsAllow()
             {
                 ForCoins.Dim(!OutOfMovesOffer.CanPay(Terms, ExtraMovesPayment.ByCoins));
-                ForAnAd.Dim(!OutOfMovesOffer.CanPay(Terms, ExtraMovesPayment.ByAd));
+                ForAnAd?.Dim(!OutOfMovesOffer.CanPay(Terms, ExtraMovesPayment.ByAd));
             }
         }
 

@@ -33,7 +33,7 @@ public class ShopViewTests
         Assert.All(view.Store.CoinPacks, pack => Assert.False(pack.CanBeBought));
         Assert.Null(view.Store.StarterPack);
         Assert.Equal((new Coins(50), 2, 2, true), (view.CoinsForAnAd, view.AdsLeftToday, view.AdsPerDay, view.CanWatchAnAd));
-        Assert.Equal(AdSource.Simulated, view.Ads);
+        Assert.Equal((AdSource.Simulated, true), (view.Ads, view.OffersAds));
 
         // The master set's row: three of each booster used during play, in the engine's order.
         Assert.Equal(
@@ -67,6 +67,22 @@ public class ShopViewTests
         Assert.Equal((2, true), (nextMorning.AdsLeftToday, nextMorning.CanWatchAnAd));
         Assert.Equal("ÜCRETSİZ · BUGÜN 2 HAK", ShopWords.FreeToday(nextMorning.AdsLeftToday));
         Assert.Equal(0, clockSetBack.AdsLeftToday);
+    }
+
+    [Fact]
+    public void A_game_that_shows_no_ads_offers_none_in_its_shop_and_says_that_coins_come_from_levels()
+    {
+        ShopView noAds = ShopView.Of(MetaSupport.Rules(InABuildWithoutAds), WalletWith(0), Evening);
+        ShopView withAds = ViewOf(WalletWith(0), Evening);
+
+        Assert.Equal((AdSource.None, false, 0, 0, false), (noAds.Ads, noAds.OffersAds, noAds.AdsPerDay, noAds.AdsLeftToday, noAds.CanWatchAnAd));
+        Assert.Equal("Altın, bölüm kazanarak gelir.", ShopWords.WhereCoinsComeFrom(noAds));
+        Assert.Equal("Bölüm kazanarak altın topla.", ShopWords.GatherCoins(noAds));
+        Assert.Equal("Altın, bölüm kazanarak ve reklam izleyerek gelir.", ShopWords.WhereCoinsComeFrom(withAds));
+        Assert.Equal("Bölüm kazanarak ve reklam izleyerek altın topla.", ShopWords.GatherCoins(withAds));
+
+        // The day's ads used up is another thing: the strip stays and says tomorrow.
+        Assert.True(ViewOf(WalletWith(0).WithAds(new AdsWatched(Today, forExtraMoves: 0, forCoins: 2)), Evening).OffersAds);
     }
 
     [Fact]
@@ -109,7 +125,9 @@ public class ShopViewTests
         Assert.All(shipped.Shop.BoosterSets, set => Assert.Equal(
             BoosterKinds.All.Sum(kind => shipped.Shop.PriceOf(kind).Amount * set.Boosters.Count(kind)),
             set.Price.Amount));
-        Assert.Equal((new Coins(4), 3), (shipped.Shop.AdForCoins.Coins, shipped.Shop.AdForCoins.PerDay));
+
+        // The game ships without ads (the owner's decision of 2026-12-20); the 4 coins wait for the real ones.
+        Assert.Equal((AdSource.None, new Coins(4), 0), (shipped.Ads, shipped.Shop.AdForCoins.Coins, shipped.Shop.AdForCoins.PerDay));
         Assert.Equal("Reklam izle, 4 altın kazan", ShopWords.WatchForCoins(shipped.Shop.AdForCoins.Coins));
         Assert.Throws<ArgumentException>(() => ShopWords.NameOf(new BoosterSet("festival", new Coins(1), BoosterShelf.Empty.WithOneMore(BoosterKind.Shuffle))));
     }

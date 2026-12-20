@@ -76,8 +76,15 @@ namespace Puzzle.Client.EditorTools
         private const ulong BotSeed = 20261014;
         private const ulong BotStream = 3;
 
+        /// <summary>How a device file of the layout this game writes begins. The number is the game's own: a new layout does not leave this check behind (docs/LESSONS.md H10).</summary>
+        private static readonly string ThisLayout = "{\"version\":" + DeviceDocument.CurrentVersion;
+
+        /// <summary>How a device file of the layout after it begins, which only a later game writes.</summary>
+        private static readonly string TheNextLayout = "{\"version\":" + (DeviceDocument.CurrentVersion + 1);
+
         /// <summary>A later game's device file, with an id and settings this game reads and something it does not know.</summary>
-        private const string LaterDeviceDocument = "{\"version\":6,\"id\":\"6f1c0e9a2b7d4c3e8a5f0b1d2c3e4f5a\",\"settings\":{\"sound\":false,\"vibration\":true,\"testerMode\":false,\"language\":\"en\",\"music\":false,\"hints\":true}}";
+        private static readonly string LaterDeviceDocument =
+            TheNextLayout + ",\"id\":\"6f1c0e9a2b7d4c3e8a5f0b1d2c3e4f5a\",\"settings\":{\"sound\":false,\"vibration\":true,\"testerMode\":false,\"language\":\"en\",\"music\":false,\"statistics\":\"\",\"hints\":true}}";
 
         /// <summary>Records the game wrote before the shuffle booster's rule changed, which name no rule.</summary>
         private const string FirstRuleRecords = "../tests/fixtures/attempt-records.first-shuffle-rule.jsonl";
@@ -142,7 +149,9 @@ namespace Puzzle.Client.EditorTools
         {
             DeviceId made = DeviceFile.LoadOrMake(Folder).Device;
             string written = File.ReadAllText(Path.Combine(Folder, DeviceFile.FileName));
-            Require(written == "{\"version\":5,\"id\":\"" + made.Value + "\",\"settings\":{\"sound\":true,\"vibration\":true,\"testerMode\":false,\"language\":\"\",\"music\":true}}", $"the first start wrote the device file as {written}");
+            Require(
+                written == ThisLayout + ",\"id\":\"" + made.Value + "\",\"settings\":{\"sound\":true,\"vibration\":true,\"testerMode\":false,\"language\":\"\",\"music\":true,\"statistics\":\"\"}}",
+                $"the first start wrote the device file as {written}");
             DeviceFile afterARestart = DeviceFile.LoadOrMake(Folder);
             Require(afterARestart.Device.Equals(made), $"a restart read the id {afterARestart.Device}, not {made}");
             Require(afterARestart.Settings.Equals(DeviceSettings.Default), $"a restart read the settings {afterARestart.Settings}, not a first start's");
@@ -175,7 +184,7 @@ namespace Puzzle.Client.EditorTools
             Require(read.Device.Value == "6f1c0e9a2b7d4c3e8a5f0b1d2c3e4f5a" && read.Settings.Equals(DeviceSettings.Default), $"a file of the first layout read as {read.Settings} of {read.Device}");
             Require(File.ReadAllText(olderFile) == firstLayout, "a file of the first layout was written before anything was changed");
             read.Keep(quiet);
-            Require(File.ReadAllText(olderFile).StartsWith("{\"version\":5,\"id\":\"6f1c0e9a2b7d4c3e8a5f0b1d2c3e4f5a\"", StringComparison.Ordinal), "a setting changed on a file of the first layout did not write this layout with its id");
+            Require(File.ReadAllText(olderFile).StartsWith(ThisLayout + ",\"id\":\"6f1c0e9a2b7d4c3e8a5f0b1d2c3e4f5a\"", StringComparison.Ordinal), "a setting changed on a file of the first layout did not write this layout with its id");
 
             // Unity's reader makes a false of the music a file of layout 4 does not have: the layout decides, and it is on.
             const string beforeTheMusic = "{\"version\":4,\"id\":\"6f1c0e9a2b7d4c3e8a5f0b1d2c3e4f5a\",\"settings\":{\"sound\":true,\"vibration\":false,\"testerMode\":false,\"language\":\"\"}}";
@@ -254,9 +263,10 @@ namespace Puzzle.Client.EditorTools
             Require(!kept.Settings.Sound && !kept.Settings.Music, $"a later game's settings read as {kept.Settings}");
             kept.Keep(DeviceSettings.Default);
             Require(File.ReadAllText(laterFile) == LaterDeviceDocument, "a setting changed on a later game's device file was written over it");
-            File.WriteAllText(laterFile, "{\"version\":6,\"id\":\"a later spelling\"}");
+            string laterSpelling = TheNextLayout + ",\"id\":\"a later spelling\"}";
+            File.WriteAllText(laterFile, laterSpelling);
             DeviceFile.LoadOrMake(later);
-            Require(File.ReadAllText(laterFile) == "{\"version\":6,\"id\":\"a later spelling\"}", "a later game's device file was written over");
+            Require(File.ReadAllText(laterFile) == laterSpelling, "a later game's device file was written over");
         }
 
         /// <summary>
@@ -729,12 +739,15 @@ namespace Puzzle.Client.EditorTools
                 ? HandMadeBoards.NoShuffleBringsBack()
                 : LevelPack.Numbered(_levels, number);
 
-            /// <summary>The game's own session at the board of a level, for a player with a wallet who has tried it so many times before, on the check's log.</summary>
+            /// <summary>
+            /// The game's own session at the board of a level, for a player with a wallet who has tried it so many times
+            /// before, on the check's log, in a build that shows the stand-in ads, where an offer is paid for either way.
+            /// </summary>
             public GameSession SessionAt(int levelNumber, int attempt, Wallet wallet)
             {
                 PlayerProgress standing = StoryStudio.StandingOn(Level(levelNumber), _levels);
                 var progress = new PlayerProgress(standing.LevelsWon, attempt).WithWallet(wallet);
-                return new GameSession(_levels, _art, _paintings, StoryStudio.Economy, StoryStudio.Clock, new ProgressInMemory(progress), Log, Screen, SessionOpening.AtTheBoard);
+                return new GameSession(_levels, _art, _paintings, StoryStudio.EconomyWithAds, StoryStudio.Clock, new ProgressInMemory(progress), Log, Screen, SessionOpening.AtTheBoard);
             }
 
             /// <summary>The game's own session at the board of a level that is the whole pack, for a new player with a wallet, on the check's log.</summary>

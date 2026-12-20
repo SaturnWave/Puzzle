@@ -109,6 +109,9 @@ internal static class MetaSupport
     /// <summary>The tests' pack in a build that sells the store's products for money.</summary>
     public static void InAStoreBuild(EconomyFile pack) => pack.build.realMoneyPurchases = EconomyFileMapper.StoreWord;
 
+    /// <summary>The tests' pack in a build that shows no ad; the ads a day it states stay stated.</summary>
+    public static void InABuildWithoutAds(EconomyFile pack) => pack.build.ads = EconomyFileMapper.NoAdsWord;
+
     /// <summary>The rules of the tests' pack, with <paramref name="change"/> made to the pack first.</summary>
     public static EconomyRules Rules(Action<EconomyFile>? change = null)
     {

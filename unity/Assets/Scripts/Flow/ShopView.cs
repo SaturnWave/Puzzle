@@ -66,8 +66,8 @@ namespace Puzzle.Client.Flow
     /// What the shop and the hall's gift frame show at one instant, by the economy's rules: the store (its packs of
     /// coins with the store's prices, the starter pack while it is offered, and where a purchase for money stands;
     /// a test build shows the packs and sells none), the sets with whether the player's coins cover each, the ad for
-    /// coins with how many are left on the player's calendar day, and whether the daily reward waits or when the next
-    /// one comes. Every number comes from the settings through the rules, and every price for money from the store;
+    /// coins with how many are left on the player's calendar day, where the game offers ads at all, and whether the
+    /// daily reward waits or when the next one comes. Every number comes from the settings through the rules, and every price for money from the store;
     /// nothing here is a price of its own. Whoever owns the wallet makes it anew at every step, so a new day opens the
     /// ads and the gift as the clock passes midnight. This file has no Unity dependency, so the repository's tests
     /// compile it too.
@@ -99,11 +99,15 @@ namespace Puzzle.Client.Flow
         /// <summary>How many more ads give coins on the player's calendar day.</summary>
         public int AdsLeftToday { get; }
 
+        /// <summary>How many times a day an ad gives coins; 0 in a game that offers no ads.</summary>
         public int AdsPerDay { get; }
+
+        /// <summary>True when the shop has an ad for coins at all, on this day or another; false in a game that offers none, whose shop has no free strip.</summary>
+        public bool OffersAds => AdsPerDay > 0;
 
         public bool CanWatchAnAd => AdsLeftToday > 0;
 
-        /// <summary>Where this build's ads come from: the simulated one of a test build.</summary>
+        /// <summary>Where this build's ads come from: the simulated one of a test build, or nowhere.</summary>
         public AdSource Ads { get; }
 
         public GiftView Gift { get; }

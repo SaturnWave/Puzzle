@@ -50,11 +50,14 @@ namespace Puzzle.Meta
         public sealed record NoneLeftToday : AdOutcome;
     }
 
-    /// <summary>Where an ad comes from. Closed set; this build knows one answer.</summary>
+    /// <summary>Where an ad comes from (the settings' build.ads). Closed set.</summary>
     public enum AdSource
     {
         /// <summary>A card stands in for the ad: nothing is advertised and nobody is paid. The allowances count as if it were one.</summary>
         Simulated,
+
+        /// <summary>Nowhere: the build shows no ad, so its rules let none pay for anything and the game offers none.</summary>
+        None,
     }
 
     /// <summary>Whether the game sells anything for real money (the settings' build.realMoneyPurchases). Closed set.</summary>

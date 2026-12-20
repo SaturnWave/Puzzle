@@ -14,19 +14,33 @@ namespace Puzzle.Client.Layout
         /// <summary>"GÜÇLENDİRİCİLER": the sets of boosters, a row each.</summary>
         Boosters,
 
-        /// <summary>"ÜCRETSİZ": the strip of the ad for coins.</summary>
+        /// <summary>"ÜCRETSİZ": the strip of the ad for coins, where the game offers ads (<see cref="ShopExtras.FreeStrip"/>).</summary>
         Free,
+    }
+
+    /// <summary>What a shop has beside its packs of coins and its sets of boosters, which every shop has. A closed set, each its own bit.</summary>
+    [Flags]
+    public enum ShopExtras
+    {
+        None = 0,
+
+        /// <summary>The strip of the ad for coins: a game that offers ads.</summary>
+        FreeStrip = 1,
+
+        /// <summary>The row that asks for the purchases back: the App Store.</summary>
+        RestoreRow = 2,
     }
 
     /// <summary>
     /// Where everything of the shop lies, as the design canvas draws it (ShopTR): under the wallet row the brass sign
     /// on its pin between two lamps, and under it three cream panels: the packs of coins, the sets of boosters, and
-    /// the strip of the free ad, over the navigation bar. Everything of a panel is placed in the canvas' own points
+    /// the strip of the free ad, over the navigation bar. A game that offers no ads has no strip: the two other panels
+    /// and the sign stand in the middle of the room the strip leaves. Everything of a panel is placed in the canvas' own points
     /// from the panel's top left corner (<see cref="InPanel"/>) and drawn at <see cref="Scale"/> layout points to one
     /// of them. On a phone the panels stand in one column, as wide as the page's plaque; where the height is short the
     /// gaps between the parts give way first, down to their least, and only then is the column drawn smaller. A screen
     /// wide enough for two columns at the column's least size (<see cref="SmallestShare"/>) has the packs and the sets
-    /// side by side under the sign and the free strip under them. Nothing scrolls. The canvas draws three packs of
+    /// side by side under the sign and the free strip, where there is one, under them. Nothing scrolls. The canvas draws three packs of
     /// coins; four stand in the same row, each column drawn at three quarters (<see cref="PackScale"/>) with its button
     /// as high as ever. The starter pack, while it is offered, stands in the first pack's column, so it costs the shop
     /// no height: the shortest phone the game is laid out for has no room for a panel more with buttons a finger can
@@ -147,11 +161,13 @@ namespace Puzzle.Client.Layout
 
         private readonly Dictionary<ShopPanel, Box> _panels = new Dictionary<ShopPanel, Box>();
 
-        private ShopLayout(PageLayout page, int packs, int sets, bool hasRestore)
+        private ShopLayout(PageLayout page, int packs, int sets, ShopExtras extras)
         {
+            bool hasRestore = extras.HasFlag(ShopExtras.RestoreRow);
             Page = page;
             PackCount = packs;
             SetCount = sets;
+            Extras = extras;
             ScreenView view = page.View;
             float sideRoom = view.Width - 2f * PageLayout.PlaqueSideMargin;
             FullScale = Math.Min(PageLayout.WidestPlaque, sideRoom) / PanelWidth;
@@ -172,7 +188,11 @@ namespace Puzzle.Client.Layout
                 rows.Add(new[] { ShopPanel.Boosters });
             }
 
-            rows.Add(new[] { ShopPanel.Free });
+            if (extras.HasFlag(ShopExtras.FreeStrip))
+            {
+                rows.Add(new[] { ShopPanel.Free });
+            }
+
             float HeightOf(ShopPanel panel) => panel switch
             {
                 ShopPanel.Coins => coinsHeight,
@@ -235,6 +255,9 @@ namespace Puzzle.Client.Layout
 
         public int SetCount { get; }
 
+        /// <summary>What the shop has beside its packs and its sets.</summary>
+        public ShopExtras Extras { get; }
+
         /// <summary>The sign's brass plate, centred on the screen.</summary>
         public Box Sign { get; }
 
@@ -256,11 +279,8 @@ namespace Puzzle.Client.Layout
         /// <summary>The row at the foot of the coins' panel that asks for the purchases back, as wide as the panel; nothing where the store gives them back by itself.</summary>
         public Box? RestoreRow { get; }
 
-        /// <summary>A panel's box, its rim included.</summary>
+        /// <summary>The box, its rim included, of a panel that is shown (<see cref="PanelsShown"/>).</summary>
         public Box Panel(ShopPanel panel) => _panels[panel];
-
-        /// <summary>The panels in the order they are told, from the packs to the free strip.</summary>
-        public static IReadOnlyList<ShopPanel> Panels { get; } = new[] { ShopPanel.Coins, ShopPanel.Boosters, ShopPanel.Free };
 
         /// <summary>A point of a panel, given in the canvas' points across from its left edge and down from its top, in layout points.</summary>
         public (float X, float Y) InPanel(ShopPanel panel, float across, float down)
@@ -310,20 +330,22 @@ namespace Puzzle.Client.Layout
         /// <summary>What a finger may hit of a set's button.</summary>
         public Box SetButton(int set) => HeldButton(ShopPanel.Boosters, SetColumnMiddle, SetRowTop(set) + SetButtonDown, ButtonWidth);
 
-        /// <summary>What a finger may hit of the free strip's button.</summary>
-        public Box AdButton => HeldButton(ShopPanel.Free, SetColumnMiddle, FreeButtonDown, ButtonWidth);
+        /// <summary>What a finger may hit of the free strip's button; nothing in a shop without the strip.</summary>
+        public Box? AdButton => Extras.HasFlag(ShopExtras.FreeStrip) ? HeldButton(ShopPanel.Free, SetColumnMiddle, FreeButtonDown, ButtonWidth) : (Box?)null;
 
         /// <summary>Every button of the shop's panels, as a finger may hit it.</summary>
-        public IEnumerable<Box> Buttons =>
-            Enumerable.Range(0, PackCount).Select(PackButton).Concat(Enumerable.Range(0, SetCount).Select(SetButton)).Append(AdButton);
+        public IEnumerable<Box> Buttons
+        {
+            get
+            {
+                IEnumerable<Box> goods = Enumerable.Range(0, PackCount).Select(PackButton).Concat(Enumerable.Range(0, SetCount).Select(SetButton));
+                return AdButton is Box ad ? goods.Append(ad) : goods;
+            }
+        }
 
-        /// <summary>The shop for a screen and for the goods the settings have, without the restore row.</summary>
+        /// <summary>The shop for a screen and for the goods the settings have: so many packs of coins and so many sets, and what it has beside them.</summary>
         /// <exception cref="ArgumentOutOfRangeException">No pack or no set, or more packs than a panel holds side by side.</exception>
-        public static ShopLayout Of(ScreenShape screen, int packs, int sets) => Of(screen, packs, sets, hasRestore: false);
-
-        /// <summary>The shop for a screen and for the goods the settings have: so many packs of coins and so many sets, and the restore row on the App Store.</summary>
-        /// <exception cref="ArgumentOutOfRangeException">No pack or no set, or more packs than a panel holds side by side.</exception>
-        public static ShopLayout Of(ScreenShape screen, int packs, int sets, bool hasRestore)
+        public static ShopLayout Of(ScreenShape screen, int packs, int sets, ShopExtras extras)
         {
             if (packs < 1 || packs > MostPacks)
             {
@@ -335,7 +357,7 @@ namespace Puzzle.Client.Layout
                 throw new ArgumentOutOfRangeException(nameof(sets), sets, "The sets' panel holds a row for each set, and there is at least one.");
             }
 
-            return new ShopLayout(PageLayout.Of(screen), packs, sets, hasRestore);
+            return new ShopLayout(PageLayout.Of(screen), packs, sets, extras);
         }
 
         /// <summary>

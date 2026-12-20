@@ -1192,5 +1192,14 @@ namespace Puzzle.Client.Words
 
         /// <summary>Coin pack card in a store build that sells nothing for money yet: the packs come later.</summary>
         NoticeComingSoon,
+
+        /// <summary>Coin pack card in a game that offers no ads: where coins come from.</summary>
+        NoticeCoinsFromLevels,
+
+        /// <summary>Card of a set the coins do not cover, in a game that offers no ads: how to gather coins.</summary>
+        NoticeGatherCoinsFromLevels,
+
+        /// <summary>Build line: the build shows no ads.</summary>
+        BuildNoAds,
     }
 }

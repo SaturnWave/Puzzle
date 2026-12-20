@@ -27,8 +27,8 @@ namespace Puzzle.Client.EditorTools
     /// The bundle is the test package's game (<see cref="AndroidBuild"/>: the same settings, the same manifest step, the
     /// same checks), built as Google Play takes it. The store build: it sells through Google Play or will (the
     /// settings' build.realMoneyPurchases is "store", or "comingSoon" while its purchases are still to come; a test
-    /// build's "notAvailable" stops the build), so it has no tester mode, and its ads are what the settings say (the
-    /// stand-in card until real ads come). It lands at
+    /// build's "notAvailable" stops the build), so it has no tester mode, and it shows no ads (build.ads is "none"): the
+    /// card that stands in for an ad is a test build's, and stops the build too (docs/PLAY_RELEASE.md §1). It lands at
     /// D:/puzzle-cache/play/museumpuzzle-vc&lt;versionCode&gt;-&lt;upload|debug&gt;.aab, outside the repository. Google Play
     /// takes a bundle whose base module downloads in at most 200 MB, and the game's data is larger, so Unity's "Split
     /// Application Binary" is turned on for this build: Unity puts its data, the paintings among them, into the
@@ -163,7 +163,7 @@ namespace Puzzle.Client.EditorTools
         }
 
         /// <summary>What this build is to be: its versionCode and versionName, its key and its files.</summary>
-        /// <exception cref="InvalidOperationException">The game's settings are a test build's, or the build lacks the Play Games project or the statistics' key the store listing promises.</exception>
+        /// <exception cref="InvalidOperationException">The game's settings are a test build's (its ads or its purchases), or the build lacks the Play Games project or the statistics' key the store listing promises.</exception>
         /// <exception cref="FormatException">The record of uploads is not well formed.</exception>
         /// <exception cref="IOException">The record of uploads could not be read.</exception>
         /// <exception cref="EconomyFormatException">The game's settings could not be read.</exception>
@@ -179,7 +179,15 @@ namespace Puzzle.Client.EditorTools
                     + "which sells through the store or will, and has no tester mode"),
             };
 
-            Debug.Log($"Play bundle: the store build: {sells}, its ads are {rules.Ads}, it has no tester mode.");
+            string shows = rules.Ads switch
+            {
+                AdSource.None => "it shows no ads and offers nothing for one",
+                _ => throw new InvalidOperationException(
+                    $"the game's ads are {rules.Ads} (economy/default.json, build.ads): the card that stands in for an ad is for test builds, and a button for it "
+                    + "in the store's game would promise an ad that is not there (the owner's decision of 2026-12-20, docs/PLAY_RELEASE.md §1)"),
+            };
+
+            Debug.Log($"Play bundle: the store build: {sells}, {shows}, it has no tester mode.");
 
             // The store listing promises what these give (docs/LESSONS.md H6 and rule 7): a bundle without them is not built.
             if (!(AndroidBuild.PlayGamesOfThisProject() is PlayGamesProject.SetUp playGames))

@@ -40,7 +40,6 @@ public class EconomyFileTests
         AssertSameReward(simulated.Rewards.PaintingCompleted, game.PaintingCompleted.Rotation);
         AssertSameReward(simulated.Rewards.Daily, game.Daily.Rotation);
         Assert.Equal(simulated.Rewards.DailyEveryDays, game.Daily.EveryDays);
-        Assert.Equal(simulated.ExtraMovesOffer.FreeAdsPerDay, game.ExtraMoves.FreeAdsPerDay);
         Assert.Equal(simulated.ExtraMovesOffer.Price.Amount, game.ExtraMoves.Price.Amount);
         Assert.Equal(
             simulated.Prices.Boosters.ToDictionary(price => SimulatedBoosters.Name(price.Key), price => price.Value.Amount),
@@ -76,9 +75,18 @@ public class EconomyFileTests
                 BoosterKinds.All.Where(set.Boosters.Has).ToDictionary(BoosterKinds.Name, set.Boosters.Count));
         });
         Assert.Equal(stated.CoinsForAnAd.Amount, game.Shop.AdForCoins.Coins.Amount);
-        Assert.Equal(stated.AdsForCoinsPerDay, game.Shop.AdForCoins.PerDay);
-        Assert.Equal((AdsInTheBuild.Simulated, RealMoneyInTheBuild.ComingSoon), (stated.Ads, stated.RealMoneyPurchases));
-        Assert.Equal((AdSource.Simulated, RealMoneySales.ComingSoon), (game.Ads, game.Shop.RealMoney));
+        Assert.Equal((AdsInTheBuild.None, RealMoneyInTheBuild.ComingSoon), (stated.Ads, stated.RealMoneyPurchases));
+        Assert.Equal((AdSource.None, RealMoneySales.ComingSoon), (game.Ads, game.Shop.RealMoney));
+
+        // The shipped build shows no ad, so the game lets none pay for anything. The ads a day the file states are the
+        // simulator's, and the game's too in a build that shows them.
+        Assert.Equal((0, 0), (game.ExtraMoves.FreeAdsPerDay, game.Shop.AdForCoins.PerDay));
+        EconomyFile withAds = PinnedPack();
+        withAds.build.ads = EconomyFileMapper.SimulatedAdsWord;
+        EconomyRules gameWithAds = EconomyFileMapper.ToRules(withAds);
+        Assert.Equal(
+            (simulated.ExtraMovesOffer.FreeAdsPerDay, stated.AdsForCoinsPerDay),
+            (gameWithAds.ExtraMoves.FreeAdsPerDay, gameWithAds.Shop.AdForCoins.PerDay));
     }
 
     [Fact]
@@ -227,9 +235,36 @@ public class EconomyFileTests
     }
 
     [Fact]
+    public void A_build_that_shows_no_ads_lets_none_pay_for_anything()
+    {
+        EconomyRules shown = MetaSupport.Rules();
+        EconomyRules notShown = MetaSupport.Rules(MetaSupport.InABuildWithoutAds);
+
+        Assert.Equal((AdSource.Simulated, 3, 2), (shown.Ads, shown.ExtraMoves.FreeAdsPerDay, shown.Shop.AdForCoins.PerDay));
+        Assert.Equal((AdSource.None, 0, 0), (notShown.Ads, notShown.ExtraMoves.FreeAdsPerDay, notShown.Shop.AdForCoins.PerDay));
+
+        // What the extra moves cost in coins is the same in both.
+        Assert.Equal(shown.ExtraMoves.Price, notShown.ExtraMoves.Price);
+
+        // The ads a day are still stated for the version that brings ads, and still have to be usable.
+        Assert.Contains("extraMovesOffer.freeAdsPerDay -1 must be at least 0", Refused(pack =>
+        {
+            MetaSupport.InABuildWithoutAds(pack);
+            pack.extraMovesOffer.freeAdsPerDay = -1;
+        }).Message);
+        Assert.Contains("shop.adForCoins.perDay -2 must be at least 0", Refused(pack =>
+        {
+            MetaSupport.InABuildWithoutAds(pack);
+            pack.shop.adForCoins.perDay = -2;
+        }).Message);
+    }
+
+    [Fact]
     public void A_build_that_claims_real_ads_or_real_purchases_is_refused()
     {
-        Assert.Contains("build.ads is \"live\"; this build can only show an ad that is \"simulated\"", Refused(pack => pack.build.ads = "live").Message);
+        Assert.Contains(
+            "build.ads is \"live\"; a build shows no ad (\"none\") or a card that stands in for one (\"simulated\")",
+            Refused(pack => pack.build.ads = "live").Message);
         Assert.Contains("build.ads is \"\"", Refused(pack => pack.build.ads = string.Empty).Message);
         Assert.Contains(
             "build.realMoneyPurchases is \"live\"; a build sells nothing for money (\"notAvailable\"), sells the store's products through the platform's store (\"store\") "

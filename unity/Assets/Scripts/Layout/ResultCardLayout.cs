@@ -17,7 +17,7 @@ namespace Puzzle.Client.Layout
         /// <summary>A level lost for good, or the question whether to leave one: what is left of the goals, two lines, what it costs in lives, two buttons.</summary>
         WhatIsLeft,
 
-        /// <summary>A level whose moves ran out (LoseTR): the +5 in the alcove, the goals that are left, the two ways to pay, and giving up.</summary>
+        /// <summary>A level whose moves ran out (LoseTR): the +5 in the alcove, the goals that are left, the ways to pay, and giving up.</summary>
         OutOfMoves,
     }
 
@@ -163,6 +163,9 @@ namespace Puzzle.Client.Layout
         /// <summary>The offer's buttons (LoseTR): the green one with the price 152 wide at the left, the blue one of the ad 164 at the right.</summary>
         public const float TakeForCoinsWidth = 152f;
         public const float TakeForAnAdWidth = ButtonsWidth - GapBetweenButtons - TakeForCoinsWidth;
+
+        /// <summary>The offer's green button in a game that offers no ads, alone in the middle of the row: as wide as the button that pays coins on a booster's card.</summary>
+        public const float TakeForCoinsAloneWidth = 200f;
 
         /// <summary>The rule (WinTR, LoseTR): a gilt line of 120 with a diamond in its middle.</summary>
         public const float RuleWidth = 120f;

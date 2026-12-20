@@ -43,7 +43,7 @@ namespace Puzzle.Client.EditorTools
         /// <summary>The bag paid for: "Doğrulanıyor" while the server is asked, then bought, given once with its number, confirmed and uploaded.</summary>
         private static int WalkAVerifiedPayment(PlayerProgress before, ScreenShape screen, Studio studio)
         {
-            StoreCatalogue catalogue = StoryStudio.Economy.Shop.Store;
+            StoreCatalogue catalogue = StoryStudio.EconomyThatSells.Shop.Store;
             StoreProduct bag = catalogue.CoinPacks[1]; // the pouch's place holds the starter pack on this level
             var services = new FakeUnityServices();
             var server = new FakePurchaseServer(services, new UnityDocumentJson());
@@ -88,7 +88,7 @@ namespace Puzzle.Client.EditorTools
         /// <summary>A payment no store made (a forged receipt): the card says the store gives back the money; nothing is given or confirmed.</summary>
         private static int WalkAPaymentNotVerified(PlayerProgress before, ScreenShape screen, Studio studio)
         {
-            StoreCatalogue catalogue = StoryStudio.Economy.Shop.Store;
+            StoreCatalogue catalogue = StoryStudio.EconomyThatSells.Shop.Store;
             StoreProduct bag = catalogue.CoinPacks[1];
             var services = new FakeUnityServices();
             var server = new FakePurchaseServer(services, new UnityDocumentJson());
@@ -123,7 +123,7 @@ namespace Puzzle.Client.EditorTools
         /// </summary>
         private static int WalkAServerOutOfReach(PlayerProgress before, ScreenShape screen, Studio studio)
         {
-            StoreCatalogue catalogue = StoryStudio.Economy.Shop.Store;
+            StoreCatalogue catalogue = StoryStudio.EconomyThatSells.Shop.Store;
             StoreProduct bag = catalogue.CoinPacks[1];
             var services = new FakeUnityServices();
             var server = new FakePurchaseServer(services, new UnityDocumentJson());
@@ -167,7 +167,7 @@ namespace Puzzle.Client.EditorTools
         /// </summary>
         private static int WalkTwoPhonesOfOnePlayer(PlayerProgress before, ScreenShape screen, Studio studio)
         {
-            StoreCatalogue catalogue = StoryStudio.Economy.Shop.Store;
+            StoreCatalogue catalogue = StoryStudio.EconomyThatSells.Shop.Store;
             StoreProduct bag = catalogue.CoinPacks[1];
             var services = new FakeUnityServices();
             var server = new FakePurchaseServer(services, new UnityDocumentJson());
@@ -222,7 +222,7 @@ namespace Puzzle.Client.EditorTools
             GameSession session = SessionOverAStore(studio, kept, store, screen);
             FakePhoneAccounts accounts = services.Phone();
             var sync = new CloudSync(
-                accounts, new CloudStateInMemory(CloudState.New(RandomIds.New())), session.ProgressForTheCloud, StoryStudio.Economy, new UnityDocumentJson(), StoryStudio.Clock,
+                accounts, new CloudStateInMemory(CloudState.New(RandomIds.New())), session.ProgressForTheCloud, StoryStudio.EconomyThatSells, new UnityDocumentJson(), StoryStudio.Clock,
                 "1.1.0", RandomIds.New);
             var cloud = new CloudSaving(
                 sync, accounts, platform, NoRemoteSettings.Instance, server.Phone(accounts), session.ProgressForTheCloud, hasACloudProject: true, Debug.Log,

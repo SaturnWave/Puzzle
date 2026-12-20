@@ -1,6 +1,6 @@
 # Google Play'e Yükleme (Kapalı Test)
 
-**Tarih:** 2026-10-28. **Kimin için:** proje sahibi. **Ne:** oyunun Google Play'e giden ilk paketi, bir Android App Bundle (`.aab`), ve onu kapalı test kanalına yükleme. Sahibin kararı (2026-10-28): Android derlemesi şimdi kapalı teste gider; kişisel geliştirici hesabında üretime geçmeden önce **12 test kullanıcısı 14 gün** boyunca kapalı testte olmalı. Gerçek reklamlar (LevelPlay) bu 14 gün içinde gelecek; bu paket reklamları hâlâ 3 saniyelik canlandırma kartıyla gösterir. Claude hiçbir hesaba girmez, anahtarı ve parolaları görmez; anahtarı siz yaparsınız, yüklemeyi siz yaparsınız.
+**Tarih:** 2026-10-28. **Kimin için:** proje sahibi. **Ne:** oyunun Google Play'e giden ilk paketi, bir Android App Bundle (`.aab`), ve onu kapalı test kanalına yükleme. Sahibin kararı (2026-10-28): Android derlemesi şimdi kapalı teste gider; kişisel geliştirici hesabında üretime geçmeden önce **12 test kullanıcısı 14 gün** boyunca kapalı testte olmalı. Gerçek reklamlar (LevelPlay) bu 14 gün içinde gelecekti; sahibin 20 Aralık 2026 kararıyla ilk güncellemeye kaldı (11. bölüm). versionCode 1–3 reklamların yerinde 3 saniyelik bir canlandırma kartı gösterir; versionCode 4'te reklam hiç yok. Claude hiçbir hesaba girmez, anahtarı ve parolaları görmez; anahtarı siz yaparsınız, yüklemeyi siz yaparsınız.
 
 ## 1. Bu paket ne
 
@@ -8,7 +8,7 @@
 |---|---|
 | Paket kimliği | `com.saturnwave.museumpuzzle` (Play Console'daki "Museum Puzzle" kaydı, 2026-10-27) |
 | versionCode / versionName | 3 / 1.0 (2 Kasım). versionCode 2 / 1.0 (29 Ekim). versionCode 1 / 1.0 (28 Ekim) Play'den kurulunca her açılışta kapanıyordu: 9. bölüm |
-| Derleme türü | Mağaza derlemesi, gerçek parayla hiçbir şey satmıyor (`economy/default.json` → `build.realMoneyPurchases: "comingSoon"`; versionCode 1 ve 2'de `"store"`): altın paketleri "Yakında", Play'in mağazası hiç sorulmuyor. Reklamlar canlandırma (`"simulated"`), test modu **yok**. Giriş sayfası "Sürüm 1.0" der ("test sürümü" demez). Bulut kaydı UGS'nin `production` ortamına gider. versionCode 3'ten beri Play Games projesi 235305914512 (manifestte `com.google.android.gms.games.APP_ID`) ve istatistik Aptabase'in AB bölgesinden |
+| Derleme türü | Mağaza derlemesi, gerçek parayla hiçbir şey satmıyor (`economy/default.json` → `build.realMoneyPurchases: "comingSoon"`; versionCode 1 ve 2'de `"store"`): altın paketleri "Yakında", Play'in mağazası hiç sorulmuyor. versionCode 4'ten beri reklam **yok** (`build.ads: "none"`): teklifte ve mağazada reklam düğmesi çıkmaz, "+5 hamle" yalnız altınla alınır; versionCode 1–3'te üç saniyelik canlandırma kartıydı (`"simulated"`). Test modu **yok**. Giriş sayfası "Sürüm 1.0" der ("test sürümü" demez). Bulut kaydı UGS'nin `production` ortamına gider. versionCode 3'ten beri Play Games projesi 235305914512 (manifestte `com.google.android.gms.games.APP_ID`) ve istatistik Aptabase'in AB bölgesinden |
 | Hedef | Android 16 (API 36), en düşük Android 8.0 (API 26), yalnız 64-bit ARM (arm64-v8a), IL2CPP |
 | Dosya | `D:/puzzle-cache/play/museumpuzzle-vc3-upload.aab` (depo dışında; depoya girmez): 331.466.494 bayt, SHA-256 `d13cbd39…ec5f08` (4 Kasım, `PlayGamesStart`'lı; 2 Kasım'ın paketi `c7074222…1cea2e` yüklenmedi, H7). Yanında bundletool'un APK seti `museumpuzzle-vc3-upload.apks`; setin APK'ları hata ayıklama anahtarıyla imzalı (`F1:57…`, Play Games'te kayıtlı). versionCode 2: `museumpuzzle-vc2-upload.aab`, 331.463.587 bayt, SHA-256 `5bde01e4…7dba64`; versionCode 1'e göre 25 MB'lık fark yerel kütüphanelerin sembol tabloları (telefona inmez). versionCode 1: `museumpuzzle-vc1-upload.aab`, 306.397.933 bayt, SHA-256 `d6eb69ff…78eb9a` |
 | Boyut | Paket dosyası 306,4 milyon bayt. Telefonun indirdiği (bundletool `get-size total`): temel modül 59,6 MB (Play'in sınırı 200 MB); temel modülle birlikte `UnityDataAssetPack` 305,1 MB, parçanın kendi payı ≈245,5 MB (aşağıda) |
@@ -18,6 +18,13 @@
 **Neden iki parça:** test APK'sı 306 MB, Play ise paketin temel modülünün sıkıştırılmış indirmesini en çok 200 MB ile sınırlıyor. Büyük olan oyunun verisi (tablolar ve öteki resimler, sesler, Unity'nin sahne dosyaları; APK'da `assets/bin/Data`, sıkıştırılmış 272 MB); kod, Unity'nin kütüphaneleri ve ilk sahnenin dosyaları indirmede ≈60 MB. Paket derlenirken Unity'nin **Split Application Binary** ayarı açılır: Unity bu veriyi `UnityDataAssetPack` adlı bir **install-time asset pack**'e koyar. Play bu parçayı oyunla birlikte, aynı kurulumda indirir; oyuncu için tek uygulama, ayrı bir indirme yok. Ayar yalnız paketin derlemesinde açılır; test APK'sı bugünkü gibi tek dosya kalır.
 
 **Play Asset Delivery'nin fazlası:** asset pack'li bir paket için Unity, Google'ın Play Asset Delivery kütüphanesini (`com.google.android.play:asset-delivery` 2.3.0) ekliyor. Kütüphane, kurulumdan **sonra** indirilen paketleri (fast-follow, on-demand) açmak için `dataSync` türünde bir ön plan servisi ve bu işi yürüten WorkManager'ı (androidx.work 2.9.1) getiriyor; onlarla dört izin geliyordu: servis için `FOREGROUND_SERVICE` ve `FOREGROUND_SERVICE_DATA_SYNC` (Play Console bunun için ayrı bir beyan ve video ister), WorkManager için `WAKE_LOCK` ve `RECEIVE_BOOT_COMPLETED`. İlk derlemenin denetimi bunu yakaladı ve paketi durdurdu. Oyunun tek parçası kurulumla gelir, sonradan bir şey indirilmez ya da açılmaz. Manifest adımı dört izni geri çekiyor; paket test APK'sıyla aynı beş izni istiyor. **Ön plan servisi manifestte kalmalı:** Unity'nin oynatıcısı açılışta kütüphaneden paketini soruyor, kütüphane de önce iki servisini (`AssetPackExtractionService`, `ExtractionForegroundService`) açıyor; manifestte olmayan bir servisi Android açmıyor ve oyun kapanıyor. versionCode 1'de servis çıkarılmıştı, oyun her açılışta kapandı (9. bölüm). versionCode 2'den beri manifest adımı servisi bırakıyor, yalnız türünü (`foregroundServiceType="dataSync"`) siliyor: manifestte hiçbir ön plan servis türü yok, Play Console beyan istemiyor (`unity/Assets/Editor/ManifestAssetDelivery.cs`). Servis yalnız Play sonradan indirdiği bir parçanın açılmasını istediğinde başlar; oyunun öyle bir parçası yok. WorkManager oyunla başlıyor ama ona iş verilmiyor, işsizken uyanık tutma ya da açılış izni gerekmiyor. Telefonda doğrulama: T579 (açılış, tablolar, `logcat`'te hata yok).
+
+**Canlandırma reklamı mağaza paketine girmez (2026-12-20).** `PlayBundle`, ekonominin `build.ads` değeri `"none"` değilse durur: herkese açık oyunda "Reklam izle" düğmesi olmayan bir reklamı söz verirdi. Bu bir "olmamalı" denetimi; dayanağı, `"none"` ile oyunun reklama hiç uğramaması:
+- Teklifin koşulları reklam sunmuyor (`ExtraMovesTerms.OffersAds`); kartta yeşil düğme tek başına duruyor.
+- Mağazanın "ÜCRETSİZ" şeridi hiç kurulmuyor (`ShopView.OffersAds`, `ShopExtras.FreeStrip`).
+- `Ads.Show(AdSource.None)` çağrılırsa hata verir; onu çağıran yalnız bu iki düğme.
+
+Bunu tutan testler: `MetaOfferTests`, `OutOfMovesOfferTests`, `ShopViewTests`, `ShopLayoutTests`. Unity'deki denetimler (`OfferCheck`, `GameWalk`'un yürüyüşleri) gönderilen ayarla koşuyor, reklamlı hâli canlandırmalı bir derlemede ayrıca deniyor. Gerçek reklam geldiğinde kod yeni bir reklam kaynağı kazanır ve bu denetim ona göre değişir.
 
 ## 2. Sırayla yapılacaklar
 
@@ -87,7 +94,7 @@ Remove-Variable p, d
 
 ## 4. Paketi derlemek
 
-Unity Editor kapalıyken (aynı anda tek Unity), depo klasöründe:
+Yüklenecek bir paketten önce denetimler koşulur (10. bölüm, 1. adım). Unity Editor kapalıyken (aynı anda tek Unity), depo klasöründe:
 
 ```
 "C:\Program Files\Unity\Hub\Editor\6000.6.4f1\Editor\Unity.exe" -batchmode -quit -projectPath C:\Users\arcan\puzzle\unity -executeMethod Puzzle.Client.EditorTools.PlayBundle.Run -logFile out\unity\play-bundle.log
@@ -96,7 +103,7 @@ Unity Editor kapalıyken (aynı anda tek Unity), depo klasöründe:
 Kod: `unity/Assets/Editor/PlayBundle.cs`. Süre ≈15–20 dakika (28 Ekim: 18 dakika). Derleme sırayla:
 
 1. Editor'ın türettiği dosyaları günceller (test APK'sındaki gibi).
-2. Ekonomi ayarının mağaza derlemesi olduğuna bakar: satın alma `"store"` değilse durur.
+2. Ekonomi ayarının mağaza derlemesi olduğuna bakar: satın alma `"store"` ya da `"comingSoon"` değilse, reklam `"none"` değilse durur (1. bölüm).
 3. versionCode'u yükleme kaydından alır (6. bölüm), anahtarı seçer (3).
 4. Unity'nin ayarlarını **yalnız bu derleme için** değiştirir (App Bundle açık, Split Application Binary açık, versionCode, Unity'nin hata ayıklama anahtarı, yerel kütüphanelerin sembol tabloları pakete: `DebugSymbols` = `SymbolTable`, `IncludeInBundle`; versionCode 2'den beri) ve derleme bitince, başarılı da olsa başarısız da olsa, eski hâllerine döndürür. `unity/ProjectSettings/ProjectSettings.asset` değişmez; anahtar ve parola oraya hiç girmez.
 5. Anahtar varsa paketi yeniden imzalar: hata ayıklama anahtarının imza dosyaları `META-INF`'ten çıkar, `jarsigner` imzalar (SHA-256 ile RSA) ve kendi denetimiyle doğrular; `META-INF`'te yalnız `MANIFEST.MF`, `UPLOAD.SF` ve `UPLOAD.RSA` kalmalı.
@@ -233,6 +240,17 @@ Müze Yapbozu'nun ilk kapalı testi. Oynadığın için teşekkürler! Görüşl
 </tr-TR>
 ```
 
+versionCode 4 (2026-12-20, yüklenirken girilir):
+
+```
+<en-US>
+Playing on two devices? With the same Google Play Games account, your progress now reaches the other device every time you open the game, and the game asks at once which save to keep. The test ad buttons are gone: five more moves now cost coins only. Coin packs are still not on sale. Tell us what you think: saturnwave.apps@gmail.com
+</en-US>
+<tr-TR>
+İki cihazda mı oynuyorsun? Aynı Google Play Games hesabıyla ilerlemen artık oyunu her açtığında öteki cihaza da geliyor; oyun hangi kaydın kalacağını da hemen soruyor. Deneme reklamlarının düğmeleri kalktı: beş ek hamle artık yalnız altınla alınıyor. Altın paketleri hâlâ satışta değil. Görüşlerini saturnwave.apps@gmail.com adresine yaz.
+</tr-TR>
+```
+
 ### 8.3 Görseller
 
 Klasör `D:\puzzle-cache\play\listing\` (depo dışında). Hepsi Play'in kurallarından geçti (`py tools/store-listing/store-assets.py check`). Kurallar 2026-10-28'de Play Console Help'ten okundu: simge 512×512 32-bit PNG, en çok 1.024 KB; tanıtım görseli 1024×500 JPEG ya da saydamlıksız 24-bit PNG; ekran görüntüsü JPEG ya da 24-bit PNG, her kenarı 320–3.840 px, uzun kenarı kısanın en çok iki katı, türü başına 2–8 tane; Play'in öne çıkarmaları için oyunlarda en az üç 9:16 dikey görüntü (en az 1080×1920); tablette 16:9, 1.080–7.680 px.
@@ -251,7 +269,7 @@ Klasör `D:\puzzle-cache\play\listing\` (depo dışında). Hepsi Play'in kuralla
 - **Tanıtım görseli:** oyunun duvarı (damask), yaldızlı çerçevesi, tablo ışığı, taşları, Büyük Dalga (Hokusai, kamu malı), giriş sayfasının yaldızlı başlığı (Young Serif, OFL) ve alt yazısı (Gabarito, OFL), sahibin onayladığı ressamın sevinç pozu (`art/avatar`). Tablodan bir yapboz parçası kalkmış; yerinde oyundaki gibi krem boşluk. Elle çizilmiş insan, maskot yok. Başlık ve alt yazı kenarlardan uzak (Play bazı yerlerde kırpar).
 - **Telefon (dikey, 9:16), sıra:** 1 oyun (47. bölüm, yatay fırça bir sırayı boyuyor), 2 yapboz (parça yerine taşınıyor), 3 müzenin salonu (ressam, tablo 7/10), 4 koleksiyon (Post-empresyonizm odası), 5 yakından tablo (Van Gogh), 6 dünya haritası, 7 "Oda onarıldı!", 8 280. bölüm (sandıklar, vernik, başlangıç booster'ları tahtada).
 - **Tablet (yatay, 16:9):** salon, yapboz, 280. bölüm, koleksiyon, harita, "Oda onarıldı!". Oyun tablette döndüğü için yeni kod gerekmedi. BoosterShots booster'ı iş başında yalnız ilk ekranda çiziyor; tablette onun yerine 280. bölüm.
-- **Mağaza ekranı kullanılmadı (yargı):** Editor'da mağaza olmadığı için fiyatlar "…" görünüyor; ekranda "Reklam izle, 4 altın kazan" satırı da var, oysa form "reklam yok" diyor (8.5). İkisi birbirini yalanlamasın diye.
+- **Mağaza ekranı kullanılmadı (yargı):** Editor'da mağaza olmadığı için fiyatlar "…" görünüyor; ekranda "Reklam izle, 4 altın kazan" satırı da vardı, oysa form "reklam yok" diyor (8.5). İkisi birbirini yalanlamasın diye. versionCode 4'ten beri o satır yok.
 - **Yeniden üretmek** (ekranlar değişince; Unity kapalıyken, sırayla, her biri 2–3 dk; `Unity.exe` = `"C:\Program Files\Unity\Hub\Editor\6000.6.4f1\Editor\Unity.exe"`):
 
 ```
@@ -280,7 +298,7 @@ py tools/store-listing/store-assets.py all
 |---|---|---|
 | Privacy policy | `https://saturn-wave-apps.vercel.app/games/museum-puzzle/privacy/en/` | Türkçesi `/tr/`; ikisi de 2026-10-28 |
 | App access | All functionality in my app is available without any access restrictions | Hesap, parola, davet yok; görünmez hesap kendiliğinden açılıyor |
-| Ads | No, my app does not contain ads | **(yargı, sahibin kararı)** Reklam ağı yok; "+5 hamle için reklam" ve mağazadaki "Reklam izle" 3 saniyelik bir canlandırma kartı açıyor, kartta reklam yok. LevelPlay'li paket yüklenmeden **önce** "Yes" olmalı; politika da reklamdan önce güncellenir ("Changes"). İnceleyen "Reklam izle"yi sorarsa: bu test paketinde reklam gösterilmiyor |
+| Ads | No, my app does not contain ads | **(yargı, sahibin kararı)** Reklam ağı yok. versionCode 4'te reklam düğmesi de yok; versionCode 1–3'te "+5 hamle için reklam" ve mağazadaki "Reklam izle" 3 saniyelik bir canlandırma kartı açıyordu, kartta reklam yoktu. LevelPlay'li paket yüklenmeden **önce** "Yes" olmalı; politika da reklamdan önce güncellenir ("Changes") |
 | Advertising ID | Does your app use advertising ID? **No** | Paketin izinlerinde `AD_ID` yok; derleme denetliyor |
 | Content rating | Aşağıdaki tablo | |
 | Target audience and content | **13–15, 16–17, 18 and over**; 5 ve altı, 6–8, 9–12 işaretsiz | Sahibin kararı (politika: 13 yaş altına yönelik değil). Sonuç: oyun Families programına girmez ve onun kurallarına (aileye uygun reklam SDK'ları, çocuk verisi) bağlı olmaz; karşılığında mağaza sayfası çocuklara yönelik görünmemeli |
@@ -410,7 +428,7 @@ Play'in telefona kurduğu temel APK'nın manifesti (`aapt dump xmltree`): `Asset
 
 versionCode 1'in açılış çökmesinden (9) sonra konan sıra. Bir adım geçmezse paket yüklenmez; adımın kaydı DEVLOG'a ve `docs/PHONE_TESTS.md`'ye yazılır. Gerekçe ve öteki dersler: `docs/LESSONS.md`.
 
-1. **Paketi derle** (4). Son satır `Play bundle: succeeded, signed with the upload key …` olmalı. Kayıttaki bütün `Android build:` ve `Play bundle:` satırları okunur: izinler, Play Asset Delivery'nin iki servisi, sembol tabloları, 16 KB hizası, temel modülün boyutu.
+1. **Denetimleri koş, paketi derle.** Önce `node tools/unity/sync-engine.js`, sonra `.\tools\unity\Invoke-UnityChecks.ps1`: Unity denetimlerinin hepsi, aynı kodda, yaklaşık 15 dakika. Son satırı `all … checks passed` olmalı; biri kalırsa paket derlenmez (`docs/LESSONS.md` H10). Sonra paket (4). Son satır `Play bundle: succeeded, signed with the upload key …` olmalı. Kayıttaki bütün `Android build:` ve `Play bundle:` satırları okunur: izinler, Play Asset Delivery'nin iki servisi, sembol tabloları, 16 KB hizası, temel modülün boyutu.
 2. **Telefonu hazırla.** USB'yle bağlı, `adb devices` "device" diyor. Telefonda imzası başka bir kopya varsa (Play'den kurulan ya da test APK'sı) önce kaldırılır: `adb uninstall com.saturnwave.museumpuzzle`. İlerleme yalnız bulut kaydında kalır; kaldırmadan önce sahibe söylenir.
 3. **Paketin APK setini kur** (T578):
    ```

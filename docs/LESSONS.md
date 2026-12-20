@@ -12,6 +12,18 @@
 6. **Çökme okunabilir olur.** Paket yerel kütüphanelerin sembol tablolarını taşır. Telefondaki çökme kaydı okunur: `adb logcat -b crash`, `adb shell dumpsys dropbox`, Unity'nin iş parçacığı dökümündeki "Pending exception" satırı.
 7. **Metin derlemeyle uyuşur.** Mağaza metni ve sürüm notları yalnız o derlemenin yaptığını söyler. Kapalı olan ya da kurulmamış bir özellik (açılış kaydındaki "not set up", "turned off" satırları) yüklemeden önce sahibe söylenir: ya kurulur ya metin düzeltilir.
 8. **Beklenti kodun kuralıyla karşılaştırılır; bulgu yayına sessiz gitmez.** Bir telefon testinin beklentisi, kodun bütçe, süre ve kapılarıyla karşılaştırılarak yazılır. İki cihazlı her beklenti bir birim testiyle de denenir: iki kurulum, tek sahte bulut, gerçek `SyncPolicy`, saat ileri sarılmadan. Bir bütçe kararının oyuncunun göreceği sonucu (örneğin "öteki cihaz 12 saate kadar geç görür") sahibe söylenir. Yüklemeden önce bilinen her bulgu ya düzeltilir ya bir işe bağlanıp sahibe söylenir (H9).
+9. **Mağaza paketinden önce denetimlerin hepsi koşulur.** Bir değişiklikte ona dokunan denetimleri koşmak yeter; mağaza paketi ise ancak Unity denetimlerinin hepsi aynı kodda geçince derlenir (`tools/unity/Invoke-UnityChecks.ps1`, `docs/PLAY_RELEASE.md` 10). Koşulmayan denetim sessizce eskir ve koruduğu kuralı artık korumaz. Denetim, oyunun bir sabitini (dosya düzeni gibi) elle yazmaz, oyundan okur. Gönderilen ayarın kapattığı bir işi (satın alma, reklam) o işi açan derlemenin ayarıyla dener (H10).
+
+## H10 — Üç Unity denetimi haftalarca eski kaldı; üç mağaza paketi onlarsız derlendi (2026-12-20)
+
+- **Ne oldu:** versionCode 4 için Unity denetimlerinin hepsi yeniden koşuldu ve üçü kaldı: `AttemptLogCheck`, `ConsentCheck`, `PurchaseCheck`. Ekran yürüyüşünün mağaza adımı (`walk-shop`) da aynı nedenle kalırdı. Üçünde de yanlış olan oyun değil, denetimin kendisiydi.
+- **Neden:**
+  - `AttemptLogCheck`, "daha yeni bir oyunun cihaz dosyası" örneğini 6. düzen diye elle yazıyordu. 25 Ekim'de istatistik izni ayarlara girince oyunun kendi dosyası 6. düzene geçti (`26e98b0`). Örnek o gün bugünkü oyunun dosyası oldu. Aynı değişiklik birim testini güncelledi, bu denetimi unuttu.
+  - `ConsentCheck` ve `PurchaseCheck`, satın almayı oyunun gönderilen ayarıyla deniyordu. 2 Kasım'da altın paketleri "Yakında" oldu (`5014bca`), yani gönderilen ayar artık bir şey satmıyor; denetimlerin basacağı "Satın al" düğmesi yok.
+- **Neden yakalanmadı:** her işte yalnız o işin dokunduğu sanılan denetimler koşuluyordu. `AttemptLogCheck` en son 24 Ekim'de, `ConsentCheck` 27 Ekim'de, `PurchaseCheck` 28 Ekim'de koşulmuştu. versionCode 1 (28 Ekim), 2 (29 Ekim) ve 3 (4 Kasım) böyle derlendi. Yükleme öncesi listesinde (`docs/PLAY_RELEASE.md` 10) denetimler yoktu.
+- **Etkisi:** oyuncuya yok. Ama bu sürede üç denetimin koruduğu kurallar denenmedi. Biri yalnız burada deneniyor: oyun, daha yeni bir sürümün cihaz dosyasının üstüne yazmaz.
+- **Düzeltme:** `AttemptLogCheck` düzenin numarasını oyundan alıyor (`DeviceDocument.CurrentVersion`). Satın alma hikâyeleri aynı ayarın satan derlemesiyle oynuyor (`StoryStudio.EconomyThatSells`). Mağaza yürüyüşü gönderilen ayarda "Yakında" kartını, satan derlemede (`walk-shop-sells`) ödeme kartını deniyor. Düzeltilen üç denetim geçti: oyunun kuralları yerindeymiş.
+- **Bir daha olmasın diye:** kural 9. `tools/unity/Invoke-UnityChecks.ps1` bütün denetimleri sırayla koşar, biri geçmezse söyler; `unity/Assets/Editor`'da listesinde olmayan bir `*Check.cs` görürse hiç başlamaz. `docs/PLAY_RELEASE.md` 10'un 1. adımı bunu ister.
 
 ## H9 — Aynı hesaptaki iki cihaz birbirini geç görüyor; ikinci cihazın kartı Ayarlar'ın arkasında (2026-11-05)
 

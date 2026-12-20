@@ -50,6 +50,24 @@ public class MetaOfferTests
     }
 
     [Fact]
+    public void Where_no_ad_is_shown_only_coins_are_a_way_to_pay()
+    {
+        ExtraMovesRules coinsOnly = MetaSupport.Rules(InABuildWithoutAds).ExtraMoves;
+
+        ExtraMovesTerms terms = coinsOnly.TermsFor(WalletWith(900), Today);
+
+        Assert.Equal((true, false, false), (terms.CoinsCoverIt, terms.OffersAds, terms.AnAdPaysToday));
+        Assert.IsType<Purchase.Bought>(coinsOnly.PaidWithCoins(WalletWith(900)));
+        Assert.Equal(new AdOutcome.NoneLeftToday(), coinsOnly.PaidWithAnAd(WalletWith(0), Today));
+
+        // A day whose ads are used up is another thing: an ad is still a way to pay, on another day.
+        Wallet usedUp = AfterAdsForMoves(WalletWith(900), Today, ads: 3);
+        ExtraMovesTerms noneLeftToday = Rules.ExtraMoves.TermsFor(usedUp, Today);
+        Assert.Equal((true, false), (noneLeftToday.OffersAds, noneLeftToday.AnAdPaysToday));
+        Assert.NotEqual(noneLeftToday, coinsOnly.TermsFor(usedUp, Today));
+    }
+
+    [Fact]
     public void Extra_moves_paid_with_coins_cost_the_price_and_nothing_else()
     {
         Wallet wallet = WalletWith(1000).WithShelf(OneOfEachStartBooster);

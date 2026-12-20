@@ -161,11 +161,14 @@ public sealed record PriceSettings
     public required Coins SideCollectionPiece { get; init; }
 }
 
-/// <summary>How an ad is shown by the build of the game the settings are for. Closed set; the format knows one answer.</summary>
+/// <summary>How an ad is shown by the build of the game the settings are for. Closed set.</summary>
 public enum AdsInTheBuild
 {
     /// <summary>A card stands in for the ad: nothing is advertised.</summary>
     Simulated,
+
+    /// <summary>The build shows no ad and offers nothing for one, whatever the settings state a day.</summary>
+    None,
 }
 
 /// <summary>What the build of the game the settings are for sells for real money. Closed set.</summary>

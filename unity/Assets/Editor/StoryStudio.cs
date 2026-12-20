@@ -47,19 +47,47 @@ namespace Puzzle.Client.EditorTools
         /// <exception cref="EconomyFormatException">The project carries no economy pack the game can play by.</exception>
         public static EconomyRules Economy => PackedEconomy.Value;
 
-        private static readonly Lazy<EconomyRules> PackedTestBuildEconomy = new Lazy<EconomyRules>(() =>
-        {
-            EconomyFile file = EconomyPack.LoadPackedFile();
-            file.build.realMoneyPurchases = EconomyFileMapper.NoRealMoneyWord;
-            return EconomyFileMapper.ToRules(file);
-        });
+        private static readonly Lazy<EconomyRules> PackedEconomyWithAds = new Lazy<EconomyRules>(() => PackedInABuildOf(build => build.ads = EconomyFileMapper.SimulatedAdsWord));
 
         /// <summary>
-        /// The economy the game is packed with as a test build has it, which sells nothing for money: the tester mode
-        /// is offered only by such a build, so the tools that walk the tester mode play by it.
+        /// The economy the game is packed with, in a build that shows the card that stands in for an ad: the offers an
+        /// ad pays for are checked and pictured by it. The game as it is packed may show no ads, and then offers
+        /// nothing for one (the settings' build.ads).
+        /// </summary>
+        /// <exception cref="EconomyFormatException">The project carries no economy pack the game can play by.</exception>
+        public static EconomyRules EconomyWithAds => PackedEconomyWithAds.Value;
+
+        private static readonly Lazy<EconomyRules> PackedEconomyThatSells = new Lazy<EconomyRules>(() => PackedInABuildOf(build => build.realMoneyPurchases = EconomyFileMapper.StoreWord));
+
+        /// <summary>
+        /// The economy the game is packed with, in a build that sells the store's products: every purchase is walked
+        /// and checked by it. The game as it is packed may show its packs of coins as still to come, and then sells
+        /// nothing for money (the settings' build.realMoneyPurchases).
+        /// </summary>
+        /// <exception cref="EconomyFormatException">The project carries no economy pack the game can play by.</exception>
+        public static EconomyRules EconomyThatSells => PackedEconomyThatSells.Value;
+
+        private static readonly Lazy<EconomyRules> PackedTestBuildEconomy = new Lazy<EconomyRules>(() => PackedInABuildOf(build =>
+        {
+            build.ads = EconomyFileMapper.SimulatedAdsWord;
+            build.realMoneyPurchases = EconomyFileMapper.NoRealMoneyWord;
+        }));
+
+        /// <summary>
+        /// The economy the game is packed with as a test build has it, whose ads are the stand-in card and which sells
+        /// nothing for money: the tester mode is offered only by such a build, so the tools that walk the tester mode
+        /// play by it.
         /// </summary>
         /// <exception cref="EconomyFormatException">The project carries no economy pack the game can play by.</exception>
         public static EconomyRules TestBuildEconomy => PackedTestBuildEconomy.Value;
+
+        /// <summary>The economy the game is packed with, its build marked otherwise.</summary>
+        private static EconomyRules PackedInABuildOf(Action<BuildFile> marks)
+        {
+            EconomyFile file = EconomyPack.LoadPackedFile();
+            marks(file.build);
+            return EconomyFileMapper.ToRules(file);
+        }
 
         /// <summary>
         /// The tools' wall clock: always a Wednesday noon in Istanbul, so what a picture or a check shows of lives
@@ -80,10 +108,10 @@ namespace Puzzle.Client.EditorTools
         public static WalletView CanvasWallet => WalletView.Of(CanvasPlayersWallet, Economy.Lives, Clock.Now);
 
         /// <summary>What the extra moves cost the design canvas' player at the tools' instant: 1.250 coins cover them, and no ad was watched today.</summary>
-        public static ExtraMovesTerms CanvasExtraMoves => ExtraMovesFor(CanvasPlayersWallet);
+        public static ExtraMovesTerms CanvasExtraMoves => ExtraMovesFor(CanvasPlayersWallet, Economy);
 
-        /// <summary>What the extra moves cost a wallet at the tools' instant, by the economy the tools play by.</summary>
-        public static ExtraMovesTerms ExtraMovesFor(Wallet wallet) => Economy.ExtraMoves.TermsFor(wallet, DayStamp.Of(Clock.Now));
+        /// <summary>What the extra moves cost a wallet at the tools' instant, by an economy.</summary>
+        public static ExtraMovesTerms ExtraMovesFor(Wallet wallet, EconomyRules economy) => economy.ExtraMoves.TermsFor(wallet, DayStamp.Of(Clock.Now));
 
         /// <summary>The design canvas' player's wallet itself (BoardTR): what <see cref="CanvasWallet"/> shows.</summary>
         public static Wallet CanvasPlayersWallet => Economy.StartingWallet

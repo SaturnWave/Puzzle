@@ -29,6 +29,9 @@ namespace Puzzle.Meta.Settings
         /// <summary>The settings' word for an ad that is only simulated.</summary>
         public const string SimulatedAdsWord = "simulated";
 
+        /// <summary>The settings' word for a build that shows no ad.</summary>
+        public const string NoAdsWord = "none";
+
         /// <summary>The settings' word for a build that sells nothing for money.</summary>
         public const string NoRealMoneyWord = "notAvailable";
 
@@ -62,6 +65,7 @@ namespace Puzzle.Meta.Settings
                 CoinsOf(file.coins.perMoveLeftInFinale, "coins.perMoveLeftInFinale"),
                 CoinsOf(file.coins.perLevelWon, "coins.perLevelWon"));
             RealMoneySales realMoney = RealMoneyOf(file.build);
+            AdSource ads = AdsOf(file.build);
             return new EconomyRules(
                 lives: new LifeRules(
                     AtLeast(file.lives.max, 1, "lives.max"),
@@ -72,13 +76,13 @@ namespace Puzzle.Meta.Settings
                 daily: new DailyReward(
                     RotationOf(file.rewards.daily.coins, file.rewards.daily.boostersEachTime, file.rewards.daily.boosterRotation, "rewards.daily"),
                     AtLeast(file.rewards.daily.everyDays, 1, "rewards.daily.everyDays")),
-                extraMoves: ExtraMovesOf(file.extraMovesOffer, win),
+                extraMoves: ExtraMovesOf(file.extraMovesOffer, win, ads),
                 startBoosters: StartBoostersOf(file.startBoosters),
                 hints: HintsOf(file.hints),
-                shop: ShopOf(file, win, realMoney),
+                shop: ShopOf(file, win, realMoney, ads),
                 startingWallet: StartingWalletOf(file.start),
                 unlocks: UnlocksOf(file.boosterUnlocks),
-                ads: AdsOf(file.build));
+                ads: ads);
         }
 
         private static RewardRotation RotationOf(long coins, int boostersEachTime, string[]? rotation, string field)
@@ -94,7 +98,7 @@ namespace Puzzle.Meta.Settings
         }
 
         /// <summary>A price the finale pays back is no price: the moves an offer adds would return more coins than they cost.</summary>
-        private static ExtraMovesRules ExtraMovesOf(ExtraMovesOfferFile file, WinReward win)
+        private static ExtraMovesRules ExtraMovesOf(ExtraMovesOfferFile file, WinReward win, AdSource ads)
         {
             Coins price = CoinsOf(file.priceCoins, "extraMovesOffer.priceCoins");
             int movesLeftAtBest = ExtraMovesOffer.Moves - 1;
@@ -105,7 +109,17 @@ namespace Puzzle.Meta.Settings
                     $"extraMovesOffer.priceCoins {price} must be above {paidBack}: a win on the first of the {ExtraMovesOffer.Moves} bought moves leaves {movesLeftAtBest}, and the finale would pay the purchase back");
             }
 
-            return new ExtraMovesRules(AtLeast(file.freeAdsPerDay, 0, "extraMovesOffer.freeAdsPerDay"), price);
+            return new ExtraMovesRules(AdsADayIn(ads, file.freeAdsPerDay, "extraMovesOffer.freeAdsPerDay"), price);
+        }
+
+        /// <summary>
+        /// How many times a day an ad pays for something: the stated number where the build shows ads, none where it
+        /// shows none. The stated number must be usable either way: it is what the version that brings ads plays by.
+        /// </summary>
+        private static int AdsADayIn(AdSource ads, int stated, string field)
+        {
+            int perDay = AtLeast(stated, 0, field);
+            return ads == AdSource.None ? 0 : perDay;
         }
 
         private static StartBoosterRules StartBoostersOf(StartBoostersFile file)
@@ -132,14 +146,14 @@ namespace Puzzle.Meta.Settings
                 file.bot);
         }
 
-        private static Shop ShopOf(EconomyFile file, WinReward win, RealMoneySales realMoney)
+        private static Shop ShopOf(EconomyFile file, WinReward win, RealMoneySales realMoney, AdSource ads)
         {
             ShopFile shop = file.shop;
             return new Shop(
                 BoosterPricesOf(file.prices, win),
                 Named(ListOrNone(shop.boosterSets), set => set.name, "shop.boosterSets").Select(SetOf).ToArray(),
                 StoreOf(file.store),
-                new AdForCoins(CoinsOf(shop.adForCoins.coins, "shop.adForCoins.coins"), AtLeast(shop.adForCoins.perDay, 0, "shop.adForCoins.perDay")),
+                new AdForCoins(CoinsOf(shop.adForCoins.coins, "shop.adForCoins.coins"), AdsADayIn(ads, shop.adForCoins.perDay, "shop.adForCoins.perDay")),
                 realMoney);
         }
 
@@ -334,8 +348,10 @@ namespace Puzzle.Meta.Settings
             {
                 case SimulatedAdsWord:
                     return AdSource.Simulated;
+                case NoAdsWord:
+                    return AdSource.None;
                 default:
-                    throw Invalid($"build.ads is \"{build.ads}\"; this build can only show an ad that is \"{SimulatedAdsWord}\"");
+                    throw Invalid($"build.ads is \"{build.ads}\"; a build shows no ad (\"{NoAdsWord}\") or a card that stands in for one (\"{SimulatedAdsWord}\")");
             }
         }
 

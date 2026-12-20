@@ -54,11 +54,14 @@ namespace Puzzle.Client.Flow
         }
     }
 
-    /// <summary>How this build shows an ad: the way the economy's rules name (EconomyRules.Ads), which in a test build is the simulated one alone.</summary>
+    /// <summary>
+    /// How this build shows an ad: the way the economy's rules name (EconomyRules.Ads). A test build has the simulated
+    /// one alone. A build that shows none (<see cref="AdSource.None"/>) lets no ad pay for anything, so nothing in it asks for one.
+    /// </summary>
     public static class Ads
     {
         /// <summary>A new ad, shown as the build's rules say.</summary>
-        /// <exception cref="ArgumentOutOfRangeException">The rules name a way of showing ads this build does not have: it refuses to pretend it has one.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">The rules name a way of showing ads this build does not have, or say that it shows none: it refuses to pretend it has one.</exception>
         public static IAdShowing Show(AdSource source) => source switch
         {
             AdSource.Simulated => new SimulatedAd(),

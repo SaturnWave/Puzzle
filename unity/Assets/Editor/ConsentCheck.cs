@@ -124,7 +124,7 @@ namespace Puzzle.Client.EditorTools
             Require(notes.Said.SequenceEqual(new[] { "off", "on", "app_start" }), $"after İzin ver the sink heard [{notes}], not off, on and the start");
 
             Press(session, MuseumOf(session).PixelOf(Destination.Shop), "the bar's place for the shop");
-            StoreProduct pack = StoryStudio.Economy.Shop.Store.CoinPacks[1];
+            StoreProduct pack = StoryStudio.EconomyThatSells.Shop.Store.CoinPacks[1];
             Press(session, MuseumOf(session).ShopPackPixel(1), $"the button of {pack.Name}");
             Press(session, MuseumOf(session).NoticeBuyPixel, "the card's Satın al");
             Press(session, MuseumOf(session).NoticeDonePixel, "the card's Tamam");
@@ -224,12 +224,12 @@ namespace Puzzle.Client.EditorTools
             Require(session.Progress.Purchases.Transactions.All(transaction => notes.Notes.All(note => !note.ToString().Contains(transaction))), "a note carries a transaction's id");
         }
 
-        /// <summary>The game's own session in the hall of a player on level 25, with the tools' scripted store and a recording in the place of the statistics' package.</summary>
+        /// <summary>The game's own session in the hall of a player on level 25, in a build that sells, since a purchase is one of the notes; with the tools' scripted store and a recording in the place of the statistics' package.</summary>
         private static GameSession SessionOf(ArtCatalogue art, IReadOnlyList<LevelDefinition> levels, PaintingGallery paintings, ISettingsStore settings, RecordedNotes notes)
         {
             // A scene of its own that is never saved: nothing of an earlier session is left in the next.
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            EconomyRules rules = StoryStudio.Economy;
+            EconomyRules rules = StoryStudio.EconomyThatSells;
             var session = new GameSession(
                 levels, art, paintings, rules, StoryStudio.Clock, new ProgressInMemory(StoryStudio.StandingOn(levels[LevelToStandOn - 1], levels)),
                 StoryStudio.AttemptsKeptInMemory(), settings, DeviceAbilities.OfThisBuild, CuePlayer.Silent,

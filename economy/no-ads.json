@@ -1,0 +1,10 @@
+{
+  // The game as its first public version plays (build.ads "none", versionCode 4): no ad pays for the +5 moves, only
+  // coins do. Read it beside the default to see what the ads are worth to a free player.
+  "extends": "default.json",
+  "name": "no-ads",
+  "extraMovesOffer": {
+    // Times a day the +5 moves cost an ad and no coins. [what the game reads while build.ads is "none"]
+    "freeAdsPerDay": 0
+  }
+}

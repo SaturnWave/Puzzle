@@ -50,18 +50,22 @@ public class SettingsWordsTests
         Assert.Equal("Test sürümü · reklamlar canlandırma, satın alma kapalı", SettingsWords.BuildLine(AdSource.Simulated, RealMoneySales.NotAvailable));
         Assert.Equal("Bu sürüm · reklamlar canlandırma, satın alma mağazadan", SettingsWords.BuildLine(AdSource.Simulated, RealMoneySales.ThroughTheStore));
         Assert.Equal("Bu sürüm · reklamlar canlandırma, satın alma kapalı", SettingsWords.BuildLine(AdSource.Simulated, RealMoneySales.ComingSoon));
+        Assert.Equal("Bu sürüm · reklam yok, satın alma mağazadan", SettingsWords.BuildLine(AdSource.None, RealMoneySales.ThroughTheStore));
+        Assert.Throws<ArgumentOutOfRangeException>(() => SettingsWords.BuildLine((AdSource)7, RealMoneySales.ComingSoon));
     }
 
-    /// <summary>The owner's decision of 2026-11-02: the closed test's versionCode 3 is a store build that sells nothing yet.</summary>
+    /// <summary>
+    /// The owner's decisions of 2026-11-02 (a store build that sells nothing yet) and of 2026-12-20 (versionCode 4, the
+    /// first public version, shows no ads).
+    /// </summary>
     [Fact]
-    public void The_build_line_of_the_pack_the_game_carries_which_sells_nothing_yet_is_no_test_builds()
+    public void The_build_line_of_the_pack_the_game_carries_which_shows_no_ads_and_sells_nothing_yet_is_no_test_builds()
     {
         var file = JsonSerializer.Deserialize<EconomyFile>(File.ReadAllText(RepoFiles.EconomyPackPath), AsUnityMapsIt)!;
         EconomyRules rules = EconomyFileMapper.ToRules(file);
 
-        Assert.Equal(RealMoneySales.ComingSoon, rules.Shop.RealMoney);
-        Assert.DoesNotContain("Test", SettingsWords.BuildLine(rules.Ads, rules.Shop.RealMoney), StringComparison.Ordinal);
-        Assert.EndsWith("satın alma kapalı", SettingsWords.BuildLine(rules.Ads, rules.Shop.RealMoney), StringComparison.Ordinal);
+        Assert.Equal((AdSource.None, RealMoneySales.ComingSoon), (rules.Ads, rules.Shop.RealMoney));
+        Assert.Equal("Bu sürüm · reklam yok, satın alma kapalı", SettingsWords.BuildLine(rules.Ads, rules.Shop.RealMoney));
     }
 
     /// <summary>

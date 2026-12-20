@@ -18,7 +18,8 @@ namespace Puzzle.Client.Shops
 {
     /// <summary>
     /// The shop, as the design canvas draws it (ShopTR): under the wallet row the brass sign "Mağaza" on its pin
-    /// between two lamps, and three cream panels hung under it on wires. "ALTIN" shows the packs of coins in gilt
+    /// between two lamps, and its cream panels hung under it on wires, three where the game offers ads and two where
+    /// it offers none. "ALTIN" shows the packs of coins in gilt
     /// frames with their amounts, each with a green button that says the store's price as the store words it, the
     /// canvas' "[fiyat]"; while the store has not answered the buttons are dimmed and say "…", a pack the store does
     /// not sell is dimmed and says so, and while the store cannot be reached the buttons give way to the calm line
@@ -31,7 +32,8 @@ namespace Puzzle.Client.Shops
     /// discs on a wooden shelf with the pills that count them, its name, and the green button with the coin and the
     /// price from the settings, dimmed while the coins do not cover it; a press on a dimmed one is answered by the
     /// rules with what is missing. "ÜCRETSİZ" is the strip of the ad for coins: what one gives and how many are left
-    /// today, and the blue "İzle", or "Yarın yine" once the day's ads are watched. Where everything stands is
+    /// today, and the blue "İzle", or "Yarın yine" once the day's ads are watched; a game that offers no ads has no
+    /// such strip. Where everything stands is
     /// <see cref="ShopLayout"/>'s; what it shows is the <see cref="ShopView"/> the stage tells it at every step.
     /// </summary>
     public sealed class ShopPage : IMuseumPage, IShopPage
@@ -128,14 +130,11 @@ namespace Puzzle.Client.Shops
         /// <summary>The calm line in the packs' buttons' place: the store cannot be reached, or is closed for this run.</summary>
         private readonly TextMeshPro _storeLine;
         private readonly TextLink _restore;
-        private readonly TextMeshPro _freeLabel;
-        private readonly TextMeshPro _freeLine;
-        private readonly SmallButton _watch;
-        private readonly SmallButton _tomorrow;
+        /// <summary>The strip of the ad for coins; nothing in a game that offers no ads. Whether it does never changes while the page stands.</summary>
+        private readonly FreeStrip? _free;
         private ShopLayout? _layout;
         private ScreenShape? _screen;
         private StoreView _store;
-        private bool _offersAnAd;
 
         private ShopPage(Transform parent, ArtCatalogue art, ShopView shop)
         {
@@ -151,14 +150,8 @@ namespace Puzzle.Client.Shops
             _leftLamp = SceneObjects.AddSprite("Left lamp", _root, art.Of(GalleryArt.Sconce), art.SpriteMaterial, DrawOrder.Sconce).transform;
             _rightLamp = SceneObjects.AddSprite("Right lamp", _root, art.Of(GalleryArt.Sconce), art.SpriteMaterial, DrawOrder.Sconce).transform;
 
-            foreach (ShopPanel panel in ShopLayout.Panels)
-            {
-                _panels[panel] = new PagePlaque($"{panel} panel", _root, art);
-                var content = new GameObject($"{panel} content").transform;
-                content.SetParent(_root, worldPositionStays: false);
-                _contents[panel] = content;
-            }
-
+            AddAPanel(art, ShopPanel.Coins);
+            AddAPanel(art, ShopPanel.Boosters);
             AddTheHeader(art, ShopPanel.Coins, ShopWords.Coins);
             AddTheHeader(art, ShopPanel.Boosters, ShopWords.Boosters);
             IReadOnlyList<ProductOffer> packs = shop.Store.CoinPacks;
@@ -176,26 +169,19 @@ namespace Puzzle.Client.Shops
             _storeLine = Lettering.Write("Store line", _contents[ShopPanel.Coins], art, LetteringStyle.Label, StoreLineSize, Lettering.Ink, DrawOrder.ShopLettering);
             _storeLine.transform.localPosition = At(ShopLayout.PanelWidth / 2f, ShopLayout.PacksDown + ShopLayout.PackButtonDown(packs.Count));
             _restore = new TextLink("Restore", _root, art, PurchaseWords.Restore, cost: null, DrawOrder.ShopLettering);
+            if (shop.OffersAds)
+            {
+                AddAPanel(art, ShopPanel.Free);
+                _free = new FreeStrip(this, art);
+            }
 
-            Transform free = _contents[ShopPanel.Free];
-            Transform coins = SceneObjects.AddSprite("Coins", free, art.Of(GalleryArt.CoinPile), art.SpriteMaterial, DrawOrder.ShopGoods).transform;
-            coins.localPosition = At(ShopLayout.FreeCoinsMiddle, ShopLayout.FreeCoinsMiddle);
-            coins.localScale = new Vector3(ShopLayout.FreeCoinsSize / MarkBox, ShopLayout.FreeCoinsSize / MarkBox, 1f);
-            _freeLabel = Lettering.Write("Free label", free, art, LetteringStyle.Label, FreeLabelSize, Lettering.LabelInk, DrawOrder.ShopLettering);
-            _freeLabel.characterSpacing = FreeLabelSpacing;
-            _freeLine = Lettering.Write("Free line", free, art, LetteringStyle.Label, FreeLineSize, Lettering.Ink, DrawOrder.ShopLettering);
-            _watch = new SmallButton(
-                "Watch", _root, art, SmallButtonColour.Blue, ShopWords.Watch, ShopLayout.ButtonWidth, WatchSize, DrawOrder.ShopButton, DrawOrder.ShopButtonLettering, SmallButtonMark.Play);
-            _tomorrow = new SmallButton(
-                "Tomorrow", _root, art, SmallButtonColour.Blue, ShopWords.TomorrowAgain, ShopLayout.ButtonWidth, PriceSize, DrawOrder.ShopButton, DrawOrder.ShopButtonLettering);
-            _tomorrow.Dim(true);
             Tell(shop);
         }
 
         public Transform Root => _root;
 
         /// <summary>True while the free strip's blue button plays an ad: the day has one left.</summary>
-        public bool OffersAnAd => _offersAnAd;
+        public bool OffersAnAd => _free is { OffersAnAd: true };
 
         /// <summary>Builds the shop as a view of the rules has it. Call <see cref="Fit"/> before the first picture.</summary>
         public static ShopPage Create(Transform parent, ArtCatalogue art, ShopView shop) => new ShopPage(parent, art, shop);
@@ -226,11 +212,15 @@ namespace Puzzle.Client.Shops
         /// <summary>True while a set's button is lit: the coins cover the set.</summary>
         public bool IsSetButtonLit(int set) => !_sets[set].Button.IsDimmed;
 
-        /// <summary>The middle of the free strip's button: "İzle", or the dimmed "Yarın yine".</summary>
-        public Vector2? AdButtonMiddle => _layout != null ? _watch.Middle : (Vector2?)null;
+        /// <summary>The middle of the free strip's button: "İzle", or the dimmed "Yarın yine"; nothing in a shop without the strip.</summary>
+        public Vector2? AdButtonMiddle => _layout != null ? _free?.Watch.Middle : null;
 
         /// <summary>True while the starter pack stands in the first pack's place.</summary>
         private bool ShowsTheStarterPack => _store.StarterPack != null;
+
+        /// <summary>What this shop has beside its packs and its sets: the free strip where the game offers ads, the restore row while the store offers it.</summary>
+        private ShopExtras Extras =>
+            (_free != null ? ShopExtras.FreeStrip : ShopExtras.None) | (_store.OffersRestore ? ShopExtras.RestoreRow : ShopExtras.None);
 
         /// <summary>
         /// The calm line that stands in the packs' buttons' place while nothing can be bought from the store: it cannot
@@ -247,7 +237,7 @@ namespace Puzzle.Client.Shops
         public void Fit(ScreenShape screen)
         {
             _screen = screen;
-            var layout = ShopLayout.Of(screen, _packs.Count, _sets.Count, hasRestore: _store.OffersRestore);
+            var layout = ShopLayout.Of(screen, _packs.Count, _sets.Count, Extras);
             _layout = layout;
             _wall.Fit(layout.Page.View);
             _trim.Show(layout.Page, floorLine: null, hasARail: false);
@@ -261,7 +251,7 @@ namespace Puzzle.Client.Shops
             _rightLamp.localPosition = new Vector3(-lampX, lampFoot, 0f);
             _leftLamp.localScale = _rightLamp.localScale = new Vector3(layout.Scale, layout.Scale, 1f);
 
-            foreach (ShopPanel panel in ShopLayout.Panels)
+            foreach (ShopPanel panel in layout.PanelsShown)
             {
                 Box box = layout.Panel(panel);
                 _panels[panel].Place(box);
@@ -282,8 +272,7 @@ namespace Puzzle.Client.Shops
                 PlaceAButton(_sets[set].Button, layout, ShopPanel.Boosters, ShopLayout.SetColumnMiddle, ShopLayout.SetRowTop(set) + ShopLayout.SetButtonDown);
             }
 
-            PlaceAButton(_watch, layout, ShopPanel.Free, ShopLayout.SetColumnMiddle, ShopLayout.FreeButtonDown);
-            PlaceAButton(_tomorrow, layout, ShopPanel.Free, ShopLayout.SetColumnMiddle, ShopLayout.FreeButtonDown);
+            _free?.Place(layout);
             _restore.Place(layout.RestoreRow is Box row ? new Vector2(row.MiddleX, row.MiddleY) : Vector2.zero);
             _wires.Show(Wires(layout));
             ShowTheStore();
@@ -305,7 +294,11 @@ namespace Puzzle.Client.Shops
                 presses.Add(new ButtonWhile(button, () => button.IsDimmed), new MuseumPress.BuyASet(set));
             }
 
-            presses.Add(_watch, new MuseumPress.WatchAnAdForCoins());
+            if (_free is FreeStrip free)
+            {
+                presses.Add(free.Watch, new MuseumPress.WatchAnAdForCoins());
+            }
+
             presses.Add(new RowWhile(_restore, () => _layout?.RestoreRow != null), new MuseumPress.RestorePurchases());
         }
 
@@ -337,22 +330,7 @@ namespace Puzzle.Client.Shops
                 }
             }
 
-            _offersAnAd = shop.CanWatchAnAd;
-            _watch.Show(shop.CanWatchAnAd);
-            _tomorrow.Show(!shop.CanWatchAnAd);
-
-            // Told at every step: the strip's lines are written anew only when what they say changes.
-            string label = ShopWords.FreeToday(shop.AdsLeftToday);
-            if (label != _freeLabel.text)
-            {
-                SayFromTheLeft(_freeLabel, label, FreeLabelSize, ShopLayout.FreeLabelDown);
-            }
-
-            string line = ShopWords.WatchForCoins(shop.CoinsForAnAd);
-            if (line != _freeLine.text)
-            {
-                SayFromTheLeft(_freeLine, line, FreeLineSize, ShopLayout.FreeLineDown);
-            }
+            _free?.Tell(shop);
         }
 
         /// <summary>The shop has no way back of its own: the way back leads to the hall.</summary>
@@ -442,6 +420,15 @@ namespace Puzzle.Client.Shops
             {
                 button.Dim(!isLit);
             }
+        }
+
+        /// <summary>A cream panel, and what its content hangs from.</summary>
+        private void AddAPanel(ArtCatalogue art, ShopPanel panel)
+        {
+            _panels[panel] = new PagePlaque($"{panel} panel", _root, art);
+            var content = new GameObject($"{panel} content").transform;
+            content.SetParent(_root, worldPositionStays: false);
+            _contents[panel] = content;
         }
 
         private void AddTheHeader(ArtCatalogue art, ShopPanel panel, string words)
@@ -575,13 +562,6 @@ namespace Puzzle.Client.Shops
             pill.size = new Vector2(Lettering.WidthOf(said, words) + 2f * AmountPillPadding + PillPictureMargin, PillPictureHeight);
         }
 
-        /// <summary>A line of the free strip that begins where the strip's lines begin, at a size that fits their room.</summary>
-        private static void SayFromTheLeft(TextMeshPro line, string words, float size, float down)
-        {
-            Lettering.SayWithin(line, words, size, ShopLayout.FreeLinesRoom);
-            line.transform.localPosition = At(ShopLayout.FreeLinesLeft + Lettering.WidthOf(line, words) / 2f, down);
-        }
-
         /// <summary>
         /// The wires the shop hangs on, in the layout's points: the sign's from its pin to its top edge, two from the
         /// sign down to the first row of panels under it, and two from each row to the next: from the left and the
@@ -613,6 +593,72 @@ namespace Puzzle.Client.Shops
         /// <summary>The panel of a row a wire on this side hangs from or to: the row's one panel, or of two the one on its side.</summary>
         private static Box PanelUnder(ShopLayout layout, IReadOnlyList<ShopPanel> row, float side) =>
             layout.Panel(row.Count == 1 || side < 0f ? row[0] : row[row.Count - 1]);
+
+        /// <summary>
+        /// What the strip of the ad for coins shows on its panel: the pile of coins, how many ads are left today and
+        /// what one gives, and the blue "İzle", in whose place the dimmed "Yarın yine" stands once the day's ads are
+        /// watched.
+        /// </summary>
+        private sealed class FreeStrip
+        {
+            private readonly TextMeshPro _label;
+            private readonly TextMeshPro _line;
+            private readonly SmallButton _tomorrow;
+
+            public FreeStrip(ShopPage page, ArtCatalogue art)
+            {
+                Transform panel = page._contents[ShopPanel.Free];
+                Transform coins = SceneObjects.AddSprite("Coins", panel, art.Of(GalleryArt.CoinPile), art.SpriteMaterial, DrawOrder.ShopGoods).transform;
+                coins.localPosition = At(ShopLayout.FreeCoinsMiddle, ShopLayout.FreeCoinsMiddle);
+                coins.localScale = new Vector3(ShopLayout.FreeCoinsSize / MarkBox, ShopLayout.FreeCoinsSize / MarkBox, 1f);
+                _label = Lettering.Write("Free label", panel, art, LetteringStyle.Label, FreeLabelSize, Lettering.LabelInk, DrawOrder.ShopLettering);
+                _label.characterSpacing = FreeLabelSpacing;
+                _line = Lettering.Write("Free line", panel, art, LetteringStyle.Label, FreeLineSize, Lettering.Ink, DrawOrder.ShopLettering);
+                Watch = new SmallButton(
+                    "Watch", page._root, art, SmallButtonColour.Blue, ShopWords.Watch, ShopLayout.ButtonWidth, WatchSize, DrawOrder.ShopButton, DrawOrder.ShopButtonLettering, SmallButtonMark.Play);
+                _tomorrow = new SmallButton(
+                    "Tomorrow", page._root, art, SmallButtonColour.Blue, ShopWords.TomorrowAgain, ShopLayout.ButtonWidth, PriceSize, DrawOrder.ShopButton, DrawOrder.ShopButtonLettering);
+                _tomorrow.Dim(true);
+            }
+
+            /// <summary>The blue button that plays an ad; it stands in its place, unseen and unpressed, while the day has none left.</summary>
+            public SmallButton Watch { get; }
+
+            /// <summary>True while the day has an ad left.</summary>
+            public bool OffersAnAd { get; private set; }
+
+            public void Place(ShopLayout layout)
+            {
+                PlaceAButton(Watch, layout, ShopPanel.Free, ShopLayout.SetColumnMiddle, ShopLayout.FreeButtonDown);
+                PlaceAButton(_tomorrow, layout, ShopPanel.Free, ShopLayout.SetColumnMiddle, ShopLayout.FreeButtonDown);
+            }
+
+            /// <summary>Told at every step: the lines are written anew only when what they say changes.</summary>
+            public void Tell(ShopView shop)
+            {
+                OffersAnAd = shop.CanWatchAnAd;
+                Watch.Show(shop.CanWatchAnAd);
+                _tomorrow.Show(!shop.CanWatchAnAd);
+                string label = ShopWords.FreeToday(shop.AdsLeftToday);
+                if (label != _label.text)
+                {
+                    SayFromTheLeft(_label, label, FreeLabelSize, ShopLayout.FreeLabelDown);
+                }
+
+                string line = ShopWords.WatchForCoins(shop.CoinsForAnAd);
+                if (line != _line.text)
+                {
+                    SayFromTheLeft(_line, line, FreeLineSize, ShopLayout.FreeLineDown);
+                }
+            }
+
+            /// <summary>A line that begins where the strip's lines begin, at a size that fits their room.</summary>
+            private static void SayFromTheLeft(TextMeshPro line, string words, float size, float down)
+            {
+                Lettering.SayWithin(line, words, size, ShopLayout.FreeLinesRoom);
+                line.transform.localPosition = At(ShopLayout.FreeLinesLeft + Lettering.WidthOf(line, words) / 2f, down);
+            }
+        }
 
         /// <summary>A button that a finger presses only while a condition holds: a set's while it is dimmed, a product's while it is for sale.</summary>
         private sealed class ButtonWhile : IPressable

@@ -49,7 +49,7 @@ namespace Puzzle.Meta
         /// <summary>Coins one watched ad gives.</summary>
         public Coins Coins { get; }
 
-        /// <summary>How many times a calendar day an ad gives coins.</summary>
+        /// <summary>How many times a calendar day an ad gives coins; 0 where none ever does.</summary>
         public int PerDay { get; }
     }
 
