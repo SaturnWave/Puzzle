@@ -4,7 +4,7 @@ Her oturumun kararları, bulguları ve değişiklikleri. En yeni kayıt en üstt
 
 ---
 
-## 2026-12-20 · Oturum 43 — Kapalı test tamamlandı, üretim başvurusu açık
+## 2026-12-20 · Oturum 43 — Kapalı test tamamlandı, üretim başvurusu gönderildi, tek ana dal
 
 - Sahip: "check the testing has completed or not if it is we are gonna do a release" (Museum Puzzle).
 - **Play Console (yalnız bakıldı):** Google'ın üç koşulu da işaretli: kapalı test yayında, en az 12 testçi katıldı, test en az 12 testçiyle 14 gün sürdü. "Apply for production" açık, Production kanalı "Inactive". Başvuru formu açılıp okundu; hiçbir şey yazılmadı, hiçbir şey gönderilmedi.
@@ -19,7 +19,18 @@ Her oturumun kararları, bulguları ve değişiklikleri. En yeni kayıt en üstt
 - **Başvurunun cevapları taslak:** PLAY_RELEASE 11. Göndermek sahibin onayını bekliyor.
 - **versionCode 3 herkese açılmamalı:** "Reklam izle" düğmeleri (mağazadaki altın ve +5 hamle teklifi) "TEST SÜRÜMÜ" yazan canlandırma kartını açıyor.
 - **Öneri (sahibin kararını bekliyor):** ilk herkese açık sürüm versionCode 4 olsun: H9'un düzeltmesi içinde, reklam düğmeleri yok, altın paketleri "Yakında" kalıyor. Gerçek reklamlar ve satın alma ilk güncellemede. Reklamlar gelene kadar +5 hamle yalnız altınla alınır.
-- **Sıradaki:** sahibin iki cevabı (başvuru, ilk sürümün içeriği). Sonra başvuru gönderilir; reklamsız derleme seçeneği, vc4'ün paketi ve PLAY_RELEASE 10 yapılır.
+- **Sahibin cevapları (aynı gün):** "1) Yes"; "2) Version 4 (my recommendation) yes we are gonna go with this one".
+  - **Başvuru gönderildi, 16:17.** Yedi metin gönderilmeden önce formdan geri okundu ve PLAY_RELEASE 11'dekilerle karşılaştırıldı: birebir. Panonun cevabı: "This usually takes 7 days or less".
+  - **İlk herkese açık sürüm versionCode 4:** reklam düğmeleri yok, altın paketleri "Yakında", H9'un düzeltmesi içinde. Önce testçilere gider; herkese açmadan önce sahibe bir daha sorulur.
+- **Tek ana dal (sahibin kararı):** "just merge everything to a master branch this will be the main branch for the next uptades moving forward".
+  - GitHub'ın varsayılan dalı zaten `main`'di; adı değişmedi. Bundan sonra her iş `main`'den çıkar ve `main`'e döner.
+  - `feature/bombs-colors-director-webui` ileri sarılarak girdi (233 commit; PR 1 kendiliğinden birleşmiş sayıldı). `feature/ios` birleştirildi (20 commit). `feature/v2` ile eski `claude/*` dallarında `main`'de olmayan bir şey yoktu. Hiçbir dal silinmedi.
+  - Çakışmalar: şirket, oyun ve uygulama kimliğini iki derleme de artık `GameIdentity`'den alıyor (`AndroidBuild` ve `PlayBundle`'ın kendi kopyası kalktı); PHONE_TESTS'te iPad'in F27'si F28'in önüne girdi; PDF listesi iki tarafın belgelerini de basıyor.
+  - Telefonda fark etmesi beklenen bir şey yok: Android'in titreşimi ve dil okuması aynı kod, yalnız iPhone'unkinin yanına taşındı. vc4'ün telefon turu ikisine de bakar.
+  - Birleşen kodun denetimi (c1fd77b): 6.207 + 18 .NET testi, sunucunun 83 testi ve betiklerin 22 testi geçti. Oyunun ve Editor araçlarının kodu, Unity'nin kendi derleyicisiyle Android ve iOS için hatasız derlendi.
+  - **Bilinen:** birleşen koddan iOS paketi (Xcode çıktısı) alınmadı; 26 Ekim'den sonraki sunucu, hesap ve Play Games kodu iPhone'da hiç çalışmadı. iOS işi açıldığında ilk adım bu.
+- Graphify bilgi ağı birleşen kodla yenilendi (21.840 düğüm, 70.147 bağ).
+- **Sıradaki:** reklamsız derleme seçeneği, vc4'ün paketi, PLAY_RELEASE 10 ve testçiler.
 
 ## 2026-12-06 · Oturum 42 — Kapalı test: testçiler katıldı
 
