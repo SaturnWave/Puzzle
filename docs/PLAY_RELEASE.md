@@ -39,6 +39,9 @@
 | 14 | Claude | Sürüm notları, incelemeye gönder, kayda yaz (`2 1.0 2026-10-29 closed`); onaydan hemen sonra Play'den kurup dene (T583) | Gönderildi ve kayda yazıldı, 2026-10-29; Google onayladı (30 Ekim) |
 | 15 | Sahip, Claude | versionCode 3: Play Games kurulumu (plan §9 B2–B5, A4), satın almasız mağaza (`comingSoon`), Aptabase anahtarı, mağaza metni (DEVLOG Oturum 38) | Sürüyor, 2026-11-02: OAuth uygulaması üretimde; Play Games projesi (235305914512) yayında, dört Android kimlik bilgisiyle (önceki imza anahtarınınki 3 Kasım'da yayınlandı); UGS'de Play Games sağlayıcısı açık; Aptabase anahtarı derlemede (0bfe8a8); paket derlendi (10'un 1. adımı geçti) |
 | 16 | Claude | vc3'ü 10. bölümün sırasıyla dene: APK seti, F34 telefonda, dahili test, kapalı teste terfi; iki cihazın eşitlemesini test kullanıcıları dener (sahibin kararı, 2026-11-04) | Sürüyor, 2026-11-04: ilk paketin APK setinde T590 kaldı (H7). Sahip 2. yolu seçti: oyunun kendi başlatıcısı `PlayGamesStart`. Paket yeniden derlendi (10'un 1. adımı). APK seti telefonda 2–5. adımlardan geçti: veri silinince ilerleme kendiliğinden geldi (T590, T545), anahtar kapalıyken Play Games başlamadı (T541), çökme yok. Sahibin kararı (4 Kasım): dahili test atlanır, paket kapalı teste doğrudan gider (10'daki istisna). Play'deki 13 dilin metni depodakiyle aynı (SHA-256). Sahip yükledi; Claude sürüm notlarını girdi ve 14 değişikliği (sürüm, 13 dilin metni) incelemeye gönderdi; kayıt `3 1.0 2026-11-04 closed`. Google onayladı (5 Kasım 00:13): kapalı test etkin, 3 (1.0) seçili testçilere (SketchPaint testers, 30 kişi) açık, 13 dilin metni yayında. Sırada Play'in kopyası telefonda (T583, T596) |
+| 17 | Google | Kapalı testin koşulları: en az 12 testçi, 14 gün | Tamam, 2026-12-20: panoda üç adım da işaretli, "Apply for production" açık |
+| 18 | Sahip, Claude | Üretim erişimi başvurusu (11) | Cevaplar taslak, 2026-12-20; sahibin onayını bekliyor |
+| 19 | Sahip | İlk herkese açık sürümün içeriği | Bekliyor. Öneri: versionCode 4, reklam düğmeleri olmadan (11) |
 
 ## 3. Yükleme anahtarı
 
@@ -425,3 +428,26 @@ Kütüphanenin tanımladığı bir bileşeni ya da izni manifestten çıkaran he
 **İstisna (sahibin kararı, 2026-10-29):** versionCode 2 kapalı teste doğrudan gidiyor, 6. adım atlanıyor. Gerekçe: kapalı testteki herkes açılmayan versionCode 1'de; 1–5. adımlar geçti. Play'in işlediği kopya onaydan hemen sonra denenir (T583). versionCode 3'ten başlayarak liste eksiksiz uygulanır.
 
 **İstisna (sahibin kararı, 2026-11-04):** versionCode 3 de kapalı teste doğrudan gidiyor; 6. adım onaydan sonra kapalı testin kopyasıyla yapılıyor (T583, T596). 1–5. adımlar düzeltilmiş paketle geçti (DEVLOG Oturum 39). Claude dahili testi önermişti: Play'in imzaladığı ve otomatik koruma eklediği kopya henüz hiçbir sürümde telefonda açılmadı. Play'in iki imza anahtarı da Play Games'te kayıtlı. Play'in kopyası bu denemeden geçmezse karar sahibe sorulur.
+
+## 11. Üretim erişimi başvurusu
+
+Kişisel geliştirici hesabında oyun herkese açılmadan önce Google'dan üretim erişimi istenir: Play Console → **Dashboard → Apply for production**. Koşul: başvuru günü en az 12 testçi katılmış ve son 14 gün kesintisiz katılmış olmalı. Google cevabın genelde 7 gün ya da daha kısa sürdüğünü söylüyor; Pastel Rows'a bir günde geldi (12–13 Aralık 2026). Onaydan sonra üretim sürümü açılabilir.
+
+**Durum (2026-12-20):** koşullar tamam, cevaplar taslak, hiçbir şey gönderilmedi. Formun her metin alanı en çok 300 karakter. Sayıların kaynağı: DEVLOG Oturum 43.
+
+| Soru | Taslak cevap |
+|---|---|
+| How did you recruit users for your closed test? | We invited 30 people from the tester list of our earlier games and shared the opt-in link with them. Only a few joined, so we also used a paid testing provider on Fiverr, which added 25 testers in India. All testers were added as Play email lists. |
+| How easy was it to recruit testers for your game? | Difficult |
+| Describe the engagement you received from testers during your closed test | Engagement was low: Play Console shows the game on 1-4 devices a day. Testers in Türkiye used it as real players would: they started 96 levels, won 93, finished 9 paintings and 2 rooms, and synced two devices. The paid testers opened the game on five days but started no level. |
+| Provide a summary of the feedback that you received from testers. Include how you collected the feedback. | Collected through Play's private feedback and direct messages with screenshots. Testers liked finishing real paintings, the facts about them and the visuals. Problems: version 1 closed at start, and progress took hours to reach a second device, with no clear question about which save to keep. |
+| Who is the intended audience of your game? | People aged 13 and up who like calm match-3 puzzles and art, and play for a few minutes at a time on a phone or tablet. The game is free, needs no sign-in, plays offline and speaks 13 languages. |
+| Describe what makes your game stand out | Every level won gives jigsaw pieces of a real public-domain painting. 100 paintings fill 20 museum rooms, each shown with its artist, the museum that keeps it and its place on a world map. There are 1,000 levels, and every one can be won without boosters. |
+| How many installs do you expect your game to have in your first year? | 0 - 10K |
+| What changes did you make to your game based on what you learned during your closed test? | Version 2 fixed the crash at start the same day. Version 3 added Google Play Games linking, so progress moves to a new phone. After a tester's report we cut the delay between two devices from 12 hours to 1 that day. Version 4, now in preparation, checks the other device every time the game opens. |
+| How did you decide that your game is ready for production? | In the last 28 days Play Console shows no crashes, no ANRs and no policy issues. About 6,200 automated tests pass. Versions 2 and 3 were installed from the release bundle and played on a real phone before upload, and version 4 goes to testers before it goes to production. |
+
+**İlk herkese açık sürüm (karar sahibin):** versionCode 3 üretime terfi ettirilmemeli. "Reklam izle" düğmeleri "TEST SÜRÜMÜ" yazan canlandırma kartını açıyor; herkese açık bir oyunda bu olmaz.
+
+- **Öneri:** versionCode 4. H9'un düzeltmesi içinde, reklam düğmeleri yok, altın paketleri "Yakında". Gerçek reklamlar ve satın alma ilk güncellemede gelir. 10. bölümün sırası eksiksiz yapılır, paket testçilere, sonra üretime gider.
+- **Öteki yol:** gerçek reklamlar ve satın almayla çıkmak. Önce ödeme profili, beş ürün (8.7), reklam hesabı, rıza formu, Ads ve Data safety formları ile politikanın güncellenmesi gerekir.

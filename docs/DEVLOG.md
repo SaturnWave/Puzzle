@@ -4,6 +4,23 @@ Her oturumun kararları, bulguları ve değişiklikleri. En yeni kayıt en üstt
 
 ---
 
+## 2026-12-20 · Oturum 43 — Kapalı test tamamlandı, üretim başvurusu açık
+
+- Sahip: "check the testing has completed or not if it is we are gonna do a release" (Museum Puzzle).
+- **Play Console (yalnız bakıldı):** Google'ın üç koşulu da işaretli: kapalı test yayında, en az 12 testçi katıldı, test en az 12 testçiyle 14 gün sürdü. "Apply for production" açık, Production kanalı "Inactive". Başvuru formu açılıp okundu; hiçbir şey yazılmadı, hiçbir şey gönderilmedi.
+- **Testin gerçek durumu:**
+  - Çökme ve ANR: 22 Kasım – 20 Aralık arasında yok. Politika durumu: "No issues found".
+  - Play'de yüklü cihaz: 29 Ekim'den beri günde 1–4, hepsi Türkiye.
+  - Play'in özel geri bildirimi: iki kayıt (29 ve 30 Ekim), ikisi de olumlu: tabloları tamamlamak, tablolar hakkındaki bilgi, görseller.
+  - Aptabase (yalnız istatistiğe izin verenler, 4 Kasım'dan beri): 57 oturum.
+    - Türkiye 30 oturum: 96 bölüm başladı, 93'ü kazanıldı, 1'i kaybedildi; 9 tablo, 2 oda tamamlandı; mağaza 8 kez açıldı. 4 Kasım'ın telefon denemesi de bunun içinde.
+    - Hindistan 27 oturum: 7, 9, 12, 15 ve 18 Aralık'ta, her seferinde aynı birkaç dakikada açılan 3–7 oturum. Hiçbiri bölüm başlatmadı. Grayo'nun testçileri oyunu açıyor ama oynamıyor.
+- **Örnek (Pastel Rows):** 12 Aralık'ta düşük katılımı açıkça söyleyen cevaplarla başvuruldu, 13 Aralık'ta onaylandı, 15 Aralık'ta yayına çıktı. Sahip orada ilk sürümü satın alma ve reklam olmadan çıkardı, ikisini ilk güncellemeye bıraktı.
+- **Başvurunun cevapları taslak:** PLAY_RELEASE 11. Göndermek sahibin onayını bekliyor.
+- **versionCode 3 herkese açılmamalı:** "Reklam izle" düğmeleri (mağazadaki altın ve +5 hamle teklifi) "TEST SÜRÜMÜ" yazan canlandırma kartını açıyor.
+- **Öneri (sahibin kararını bekliyor):** ilk herkese açık sürüm versionCode 4 olsun: H9'un düzeltmesi içinde, reklam düğmeleri yok, altın paketleri "Yakında" kalıyor. Gerçek reklamlar ve satın alma ilk güncellemede. Reklamlar gelene kadar +5 hamle yalnız altınla alınır.
+- **Sıradaki:** sahibin iki cevabı (başvuru, ilk sürümün içeriği). Sonra başvuru gönderilir; reklamsız derleme seçeneği, vc4'ün paketi ve PLAY_RELEASE 10 yapılır.
+
 ## 2026-12-06 · Oturum 42 — Kapalı test: testçiler katıldı
 
 - **Google'ın onayı:** "Fiverr - Grayo" listesini ekleyen değişiklik 4 Aralık'ta yayımlandı. Yayın özeti: "Last published on December 4, 2026", incelemede değişiklik yok. Kanal "Alpha"da seçili listeler aynı: "Fiverr - Grayo" (25) ve "SketchPaint testers" (30).
