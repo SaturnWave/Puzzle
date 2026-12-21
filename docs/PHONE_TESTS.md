@@ -746,6 +746,8 @@ Yükleme kapısı (`docs/PLAY_RELEASE.md` 10, `docs/LESSONS.md` H9): versionCode
 | T601 | Sürüm satırları | Ayarlar kartının alt satırını, giriş sayfasının sağ altını oku. Destek kartında sürüm satırına yedi kez dokun. | "Bu sürüm · reklam yok, satın alma kapalı"; giriş sayfası yalnız "Sürüm 1.0"; test modu sorusu gelmiyor. | — | Bekliyor (vc4) |
 | T602 | Titreşim ve telefonun dili | iPhone işiyle birleşen kod: titreşim açıkken taş eşleştir ve bomba patlat, sonra Ayarlar'dan kapatıp yine dene. Yeni kurulan oyunu telefonun dili Türkçeyken aç. | Titreşim vc3'teki gibi, kapalıyken yok. Oyun telefonun diliyle açılıyor. | Yeni kurulum | Bekliyor (vc4) |
 
+**versionCode 4 bu satırlar denenmeden üretime gitti (sahibin kararı, 2026-12-21):** "well we dont need additional testing we can release the app right away". T597–T602 Bekliyor kalır; sahip döndüğünde Play'den kurulan kopyayla yapılır (PLAY_RELEASE 10, istisna).
+
 ### G. Görünüm
 
 | Kod | Test | Adımlar | Beklenen | Ön koşul | Durum |

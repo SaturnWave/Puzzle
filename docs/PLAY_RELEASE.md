@@ -7,7 +7,7 @@
 | Ne | Değer |
 |---|---|
 | Paket kimliği | `com.saturnwave.museumpuzzle` (Play Console'daki "Museum Puzzle" kaydı, 2026-10-27) |
-| versionCode / versionName | 4 / 1.0 (20 Aralık, derlendi, henüz yüklenmedi). versionCode 3 / 1.0 (2 Kasım, kapalı testte). versionCode 2 / 1.0 (29 Ekim). versionCode 1 / 1.0 (28 Ekim) Play'den kurulunca her açılışta kapanıyordu: 9. bölüm |
+| versionCode / versionName | 4 / 1.0 (20 Aralık derlendi; 21 Aralık üretime yüklendi, Google'ın incelemesinde). versionCode 3 / 1.0 (2 Kasım, kapalı testte). versionCode 2 / 1.0 (29 Ekim). versionCode 1 / 1.0 (28 Ekim) Play'den kurulunca her açılışta kapanıyordu: 9. bölüm |
 | Derleme türü | Mağaza derlemesi, gerçek parayla hiçbir şey satmıyor (`economy/default.json` → `build.realMoneyPurchases: "comingSoon"`; versionCode 1 ve 2'de `"store"`): altın paketleri "Yakında", Play'in mağazası hiç sorulmuyor. versionCode 4'ten beri reklam **yok** (`build.ads: "none"`): teklifte ve mağazada reklam düğmesi çıkmaz, "+5 hamle" yalnız altınla alınır; versionCode 1–3'te üç saniyelik canlandırma kartıydı (`"simulated"`). Test modu **yok**. Giriş sayfası "Sürüm 1.0" der ("test sürümü" demez). Bulut kaydı UGS'nin `production` ortamına gider. versionCode 3'ten beri Play Games projesi 235305914512 (manifestte `com.google.android.gms.games.APP_ID`) ve istatistik Aptabase'in AB bölgesinden |
 | Hedef | Android 16 (API 36), en düşük Android 8.0 (API 26), yalnız 64-bit ARM (arm64-v8a), IL2CPP |
 | Dosya | `D:/puzzle-cache/play/museumpuzzle-vc4-upload.aab` (depo dışında; depoya girmez): 331.469.031 bayt, SHA-256 `cc0c9a44…87643c` (20 Aralık, `982b0e6`'dan). Yanında bundletool'un APK seti `museumpuzzle-vc4-upload.apks`; setin APK'ları hata ayıklama anahtarıyla imzalı (`F1:57…`, Play Games'te kayıtlı). versionCode 3: `museumpuzzle-vc3-upload.aab`, 331.466.494 bayt, SHA-256 `d13cbd39…ec5f08` (4 Kasım, `PlayGamesStart`'lı; 2 Kasım'ın paketi `c7074222…1cea2e` yüklenmedi, H7). versionCode 2: `museumpuzzle-vc2-upload.aab`, 331.463.587 bayt, SHA-256 `5bde01e4…7dba64`; versionCode 1'e göre 25 MB'lık fark yerel kütüphanelerin sembol tabloları (telefona inmez). versionCode 1: `museumpuzzle-vc1-upload.aab`, 306.397.933 bayt, SHA-256 `d6eb69ff…78eb9a` |
@@ -49,7 +49,7 @@ Bunu tutan testler: `MetaOfferTests`, `OutOfMovesOfferTests`, `ShopViewTests`, `
 | 17 | Google | Kapalı testin koşulları: en az 12 testçi, 14 gün | Tamam, 2026-12-20: panoda üç adım da işaretli, "Apply for production" açık |
 | 18 | Sahip, Claude | Üretim erişimi başvurusu (11) | Verildi, en geç 2026-12-21: başvurudan bir gün içinde. Google'ın e-postasını sahip iletti; panoda da yazıyor (11) |
 | 19 | Sahip | İlk herkese açık sürümün içeriği | Karar, 2026-12-20: versionCode 4, reklam düğmeleri olmadan (11) |
-| 20 | Claude, sahip | versionCode 4: reklamsız derleme, paket, 10. bölümün sırası, sonra üretim; ayrı bir testçi turu yok (sahip, 2026-12-20). Herkese açmak sahibin ayrı onayıyla | Paket hazır, 2026-12-20: 10'un 1. adımı tamam (19 denetim ve paket aynı kodda, `982b0e6`). 2–5. adımlar telefon ve tablet bağlanınca (T597–T602); sahip haber verecek. Google üretim erişimini verdi (18) |
+| 20 | Claude, sahip | versionCode 4: reklamsız derleme, paket, 10. bölümün sırası, sonra üretim; ayrı bir testçi turu yok (sahip, 2026-12-20). Herkese açmak sahibin ayrı onayıyla | Paket hazır, 2026-12-20: 10'un 1. adımı tamam (19 denetim ve paket aynı kodda, `982b0e6`). Google üretim erişimini verdi (18). Sahibin kararıyla telefon denemesi olmadan üretime gönderildi, 2026-12-21 15:39 civarı; Google'ın incelemesinde (10'daki istisna, 11) |
 
 ## 3. Yükleme anahtarı
 
@@ -240,14 +240,14 @@ Müze Yapbozu'nun ilk kapalı testi. Oynadığın için teşekkürler! Görüşl
 </tr-TR>
 ```
 
-versionCode 4 (2026-12-20, yüklenirken girilir):
+versionCode 4, üretime girilen (2026-12-21). 20 Aralık'ta testçiler için yazılan metin (deneme reklam düğmeleri, iki cihazın eşitlenmesi) girilmedi: herkese açık ilk sürümün okuru versionCode 3'ü görmedi, iki cihazın eşitlenmesi de telefonda henüz denenmedi (T597, T598).
 
 ```
 <en-US>
-Playing on two devices? With the same Google Play Games account, your progress now reaches the other device every time you open the game, and the game asks at once which save to keep. The test ad buttons are gone: five more moves now cost coins only. Coin packs are still not on sale. Tell us what you think: saturnwave.apps@gmail.com
+First public release of Museum Puzzle. Thank you for playing! Tell us what you think: saturnwave.apps@gmail.com
 </en-US>
 <tr-TR>
-İki cihazda mı oynuyorsun? Aynı Google Play Games hesabıyla ilerlemen artık oyunu her açtığında öteki cihaza da geliyor; oyun hangi kaydın kalacağını da hemen soruyor. Deneme reklamlarının düğmeleri kalktı: beş ek hamle artık yalnız altınla alınıyor. Altın paketleri hâlâ satışta değil. Görüşlerini saturnwave.apps@gmail.com adresine yaz.
+Müze Yapbozu'nun ilk herkese açık sürümü. Oynadığın için teşekkürler! Görüşlerini saturnwave.apps@gmail.com adresine yaz.
 </tr-TR>
 ```
 
@@ -448,6 +448,8 @@ Kütüphanenin tanımladığı bir bileşeni ya da izni manifestten çıkaran he
 
 **İstisna (sahibin kararı, 2026-11-04):** versionCode 3 de kapalı teste doğrudan gidiyor; 6. adım onaydan sonra kapalı testin kopyasıyla yapılıyor (T583, T596). 1–5. adımlar düzeltilmiş paketle geçti (DEVLOG Oturum 39). Claude dahili testi önermişti: Play'in imzaladığı ve otomatik koruma eklediği kopya henüz hiçbir sürümde telefonda açılmadı. Play'in iki imza anahtarı da Play Games'te kayıtlı. Play'in kopyası bu denemeden geçmezse karar sahibe sorulur.
 
+**İstisna (sahibin kararı, 2026-12-21):** versionCode 4 doğrudan üretime gidiyor; 2–6. adımlar atlandı. Sahip uzaktan çalışıyor, telefon bağlanamıyor: "well we dont need additional testing we can release the app right away". Yerine masada bakılanlar: manifest ve Java kodu (dex) versionCode 3'ünkiyle aynı, yalnız versionCode farklı (`out/tests/compare-bundles.py`). versionCode 3'ten beri değişen tek Android'e özgü kod titreşim (`Haptics.cs`): aynı Java çağrıları ve aynı hata yakalamasıyla iç içe bir sınıfa taşınmış. Mağaza metinleri reklam ve parayla satış vaat etmiyor; bulut kaydı kurulu. Telefon denemeleri (T597–T602) Play'in kopyasıyla sonra yapılır.
+
 ## 11. Üretim erişimi başvurusu
 
 Kişisel geliştirici hesabında oyun herkese açılmadan önce Google'dan üretim erişimi istenir: Play Console → **Dashboard → Apply for production**. Koşul: başvuru günü en az 12 testçi katılmış ve son 14 gün kesintisiz katılmış olmalı. Google cevabın genelde 7 gün ya da daha kısa sürdüğünü söylüyor; Pastel Rows'a bir günde geldi (12–13 Aralık 2026). Onaydan sonra üretim sürümü açılabilir.
@@ -471,4 +473,4 @@ Kişisel geliştirici hesabında oyun herkese açılmadan önce Google'dan üret
 - **versionCode 3 üretime terfi ettirilmez.** "Reklam izle" düğmeleri "TEST SÜRÜMÜ" yazan canlandırma kartını açıyor; herkese açık bir oyunda bu olmaz.
 - **Gerçek reklamlar ve satın alma ilk güncellemede gelir** (Pastel Rows'taki seçimle aynı). Önce ödeme profili, beş ürün (8.7), reklam hesabı, rıza formu, Ads ve Data safety formları ile politikanın güncellenmesi gerekir.
 
-**Üretim kanalı (2026-12-21, yalnız bakıldı, hiçbir şey değiştirilmedi):** "Inactive". Ülke seçilmedi; kapalı test "Alpha" 178 ülkede ve üretimle eşitlenmemiş. Sürüm yok. Panonun sırası: ülkeleri seç, yeni sürüm oluştur, önizle ve onayla, Google'ın incelemesine gönder, yayınla. Üretim sürümü de Google'ın incelemesinden geçer. Dahili test kanalı da "Inactive" ve test listesi seçilmemiş; hesabın listelerinin hiçbiri yalnız sahibi içermiyor. Ülkeler, liste, yükleme ve yayınlama sahibin kararı.
+**Üretim kanalı (2026-12-21):** sahibin kararıyla ("well we dont need additional testing we can release the app right away") 15:39 civarı Google'ın incelemesine gönderildi: sürüm 4 (1.0), tam dağıtım (full rollout), 178 ülke (177 ülke ve "rest of world", kapalı testinkiyle aynı). Yönetilen yayınlama (managed publishing) kapalı: Google onaylayınca oyun kendiliğinden yayına çıkar. Google incelemenin genelde 7 gün içinde bittiğini söylüyor; incelemedeyken Publishing overview'daki "Remove changes" gönderileni geri çekebilir. Play'in tek uyarısı: paketle bir deobfuscation dosyası yok; oyunun Java kodu küçültülmüyor (R8 yok), yerel kütüphanelerin sembol tabloları pakette. Paket, sahip uzakta olduğu için bu bilgisayardaki Chrome'dan yüklendi: 127.0.0.1'de yalnız bu dosyayı veren küçük bir sunucu, bir açılır pencere ve Play'in yükleme alanı (`out/phone-test/bundle-to-play-console.py`); SHA-256 sunucuda ve sayfada denetlendi. Dahili test kanalı "Inactive"; hesabın test listelerinin hiçbiri yalnız sahibi içermiyor (dahili test istenirse önce tek kişilik bir liste gerekir).
