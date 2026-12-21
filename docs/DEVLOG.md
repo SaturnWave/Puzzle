@@ -4,6 +4,13 @@ Her oturumun kararları, bulguları ve değişiklikleri. En yeni kayıt en üstt
 
 ---
 
+## 2026-12-21 · Oturum 44 — Üretim erişimi verildi
+
+- Sahip Google'ın e-postasını iletti: Museum Puzzle'a üretim erişimi verildi. Başvuru 20 Aralık 16:17'de gitmişti; cevap bir gün içinde geldi.
+- **Play Console (yalnız bakıldı, hiçbir şey değiştirilmedi):** panoda erişimin verildiği ve açık testin de açıldığı yazıyor. Üretim kanalı "Inactive": ülke seçilmedi, sürüm yok. Kapalı test "Alpha" 178 ülkede, üretimle eşitlenmemiş. Dahili test kanalı da "Inactive", test listesi seçilmemiş.
+- Üretime giden yol panoda: ülkeleri seç, yeni sürüm oluştur, önizle ve onayla, Google'ın incelemesine gönder, yayınla (PLAY_RELEASE 11).
+- **Sıradaki:** versionCode 4'ün telefon ve tablet denemesi (T597–T602). Sahip uzakta olduğu için kablosuz yol önerildi: dahili test, Play'den kurulum, sonra aynı dosyanın üretime terfisi. Kablolu günlük okuması (PLAY_RELEASE 10, 4. adım) ya sahip dönünce yapılır ya da sahip bu kez gerekmediğine karar verir. Üretimin ülkeleri ve herkese açmak sahibin kararı.
+
 ## 2026-12-20 · Oturum 43 — Kapalı test tamamlandı, üretim başvurusu gönderildi, tek ana dal, reklamsız versionCode 4
 
 - Sahip: "check the testing has completed or not if it is we are gonna do a release" (Museum Puzzle).

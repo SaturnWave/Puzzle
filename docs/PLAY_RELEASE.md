@@ -47,9 +47,9 @@ Bunu tutan testler: `MetaOfferTests`, `OutOfMovesOfferTests`, `ShopViewTests`, `
 | 15 | Sahip, Claude | versionCode 3: Play Games kurulumu (plan §9 B2–B5, A4), satın almasız mağaza (`comingSoon`), Aptabase anahtarı, mağaza metni (DEVLOG Oturum 38) | Sürüyor, 2026-11-02: OAuth uygulaması üretimde; Play Games projesi (235305914512) yayında, dört Android kimlik bilgisiyle (önceki imza anahtarınınki 3 Kasım'da yayınlandı); UGS'de Play Games sağlayıcısı açık; Aptabase anahtarı derlemede (0bfe8a8); paket derlendi (10'un 1. adımı geçti) |
 | 16 | Claude | vc3'ü 10. bölümün sırasıyla dene: APK seti, F34 telefonda, dahili test, kapalı teste terfi; iki cihazın eşitlemesini test kullanıcıları dener (sahibin kararı, 2026-11-04) | Sürüyor, 2026-11-04: ilk paketin APK setinde T590 kaldı (H7). Sahip 2. yolu seçti: oyunun kendi başlatıcısı `PlayGamesStart`. Paket yeniden derlendi (10'un 1. adımı). APK seti telefonda 2–5. adımlardan geçti: veri silinince ilerleme kendiliğinden geldi (T590, T545), anahtar kapalıyken Play Games başlamadı (T541), çökme yok. Sahibin kararı (4 Kasım): dahili test atlanır, paket kapalı teste doğrudan gider (10'daki istisna). Play'deki 13 dilin metni depodakiyle aynı (SHA-256). Sahip yükledi; Claude sürüm notlarını girdi ve 14 değişikliği (sürüm, 13 dilin metni) incelemeye gönderdi; kayıt `3 1.0 2026-11-04 closed`. Google onayladı (5 Kasım 00:13): kapalı test etkin, 3 (1.0) seçili testçilere (SketchPaint testers, 30 kişi) açık, 13 dilin metni yayında. Sırada Play'in kopyası telefonda (T583, T596) |
 | 17 | Google | Kapalı testin koşulları: en az 12 testçi, 14 gün | Tamam, 2026-12-20: panoda üç adım da işaretli, "Apply for production" açık |
-| 18 | Sahip, Claude | Üretim erişimi başvurusu (11) | Gönderildi, 2026-12-20 16:17; Google'ın cevabı bekleniyor (genelde 7 gün ya da daha kısa) |
+| 18 | Sahip, Claude | Üretim erişimi başvurusu (11) | Verildi, en geç 2026-12-21: başvurudan bir gün içinde. Google'ın e-postasını sahip iletti; panoda da yazıyor (11) |
 | 19 | Sahip | İlk herkese açık sürümün içeriği | Karar, 2026-12-20: versionCode 4, reklam düğmeleri olmadan (11) |
-| 20 | Claude, sahip | versionCode 4: reklamsız derleme, paket, 10. bölümün sırası, sonra üretim; ayrı bir testçi turu yok (sahip, 2026-12-20). Herkese açmak sahibin ayrı onayıyla | Paket hazır, 2026-12-20: 10'un 1. adımı tamam (19 denetim ve paket aynı kodda, `982b0e6`). 2–5. adımlar telefon ve tablet bağlanınca (T597–T602); sahip haber verecek |
+| 20 | Claude, sahip | versionCode 4: reklamsız derleme, paket, 10. bölümün sırası, sonra üretim; ayrı bir testçi turu yok (sahip, 2026-12-20). Herkese açmak sahibin ayrı onayıyla | Paket hazır, 2026-12-20: 10'un 1. adımı tamam (19 denetim ve paket aynı kodda, `982b0e6`). 2–5. adımlar telefon ve tablet bağlanınca (T597–T602); sahip haber verecek. Google üretim erişimini verdi (18) |
 
 ## 3. Yükleme anahtarı
 
@@ -452,7 +452,9 @@ Kütüphanenin tanımladığı bir bileşeni ya da izni manifestten çıkaran he
 
 Kişisel geliştirici hesabında oyun herkese açılmadan önce Google'dan üretim erişimi istenir: Play Console → **Dashboard → Apply for production**. Koşul: başvuru günü en az 12 testçi katılmış ve son 14 gün kesintisiz katılmış olmalı. Google cevabın genelde 7 gün ya da daha kısa sürdüğünü söylüyor; Pastel Rows'a bir günde geldi (12–13 Aralık 2026). Onaydan sonra üretim sürümü açılabilir.
 
-**Durum (2026-12-20):** gönderildi, 16:17, sahibin "Yes"iyle; aşağıdaki metinlerle birebir. Google'ın cevabı bekleniyor. Formun her metin alanı en çok 300 karakter. Sayıların kaynağı: DEVLOG Oturum 43.
+**Durum (2026-12-21):** verildi. Başvuru 2026-12-20 16:17'de sahibin "Yes"iyle, aşağıdaki metinlerle birebir gönderildi. Google'ın "production access granted" e-postası bir gün içinde geldi; artık açık test de kullanılabilir.
+
+**Üretim kanalı (2026-12-21, yalnız bakıldı, hiçbir şey değiştirilmedi):** "Inactive". Ülke seçilmedi; kapalı test "Alpha" 178 ülkede ve üretimle eşitlenmemiş. Sürüm yok. Panonun sırası: ülkeleri seç, yeni sürüm oluştur, önizle ve onayla, Google'ın incelemesine gönder, yayınla. Üretim sürümü de Google'ın incelemesinden geçer. Dahili test kanalı da "Inactive" ve test listesi seçilmemiş; hesabın listelerinin hiçbiri yalnız sahibi içermiyor. Ülkeler, liste, yükleme ve yayınlama sahibin kararı. Formun her metin alanı en çok 300 karakter. Sayıların kaynağı: DEVLOG Oturum 43.
 
 | Soru | Gönderilen cevap |
 |---|---|
