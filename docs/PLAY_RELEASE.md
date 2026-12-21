@@ -452,9 +452,7 @@ Kütüphanenin tanımladığı bir bileşeni ya da izni manifestten çıkaran he
 
 Kişisel geliştirici hesabında oyun herkese açılmadan önce Google'dan üretim erişimi istenir: Play Console → **Dashboard → Apply for production**. Koşul: başvuru günü en az 12 testçi katılmış ve son 14 gün kesintisiz katılmış olmalı. Google cevabın genelde 7 gün ya da daha kısa sürdüğünü söylüyor; Pastel Rows'a bir günde geldi (12–13 Aralık 2026). Onaydan sonra üretim sürümü açılabilir.
 
-**Durum (2026-12-21):** verildi. Başvuru 2026-12-20 16:17'de sahibin "Yes"iyle, aşağıdaki metinlerle birebir gönderildi. Google'ın "production access granted" e-postası bir gün içinde geldi; artık açık test de kullanılabilir.
-
-**Üretim kanalı (2026-12-21, yalnız bakıldı, hiçbir şey değiştirilmedi):** "Inactive". Ülke seçilmedi; kapalı test "Alpha" 178 ülkede ve üretimle eşitlenmemiş. Sürüm yok. Panonun sırası: ülkeleri seç, yeni sürüm oluştur, önizle ve onayla, Google'ın incelemesine gönder, yayınla. Üretim sürümü de Google'ın incelemesinden geçer. Dahili test kanalı da "Inactive" ve test listesi seçilmemiş; hesabın listelerinin hiçbiri yalnız sahibi içermiyor. Ülkeler, liste, yükleme ve yayınlama sahibin kararı. Formun her metin alanı en çok 300 karakter. Sayıların kaynağı: DEVLOG Oturum 43.
+**Durum (2026-12-21):** verildi. Başvuru 2026-12-20 16:17'de sahibin "Yes"iyle, aşağıdaki metinlerle birebir gönderildi. Google'ın "production access granted" e-postası bir gün içinde geldi; artık açık test de kullanılabilir. Formun her metin alanı en çok 300 karakter. Sayıların kaynağı: DEVLOG Oturum 43.
 
 | Soru | Gönderilen cevap |
 |---|---|
@@ -472,3 +470,5 @@ Kişisel geliştirici hesabında oyun herkese açılmadan önce Google'dan üret
 
 - **versionCode 3 üretime terfi ettirilmez.** "Reklam izle" düğmeleri "TEST SÜRÜMÜ" yazan canlandırma kartını açıyor; herkese açık bir oyunda bu olmaz.
 - **Gerçek reklamlar ve satın alma ilk güncellemede gelir** (Pastel Rows'taki seçimle aynı). Önce ödeme profili, beş ürün (8.7), reklam hesabı, rıza formu, Ads ve Data safety formları ile politikanın güncellenmesi gerekir.
+
+**Üretim kanalı (2026-12-21, yalnız bakıldı, hiçbir şey değiştirilmedi):** "Inactive". Ülke seçilmedi; kapalı test "Alpha" 178 ülkede ve üretimle eşitlenmemiş. Sürüm yok. Panonun sırası: ülkeleri seç, yeni sürüm oluştur, önizle ve onayla, Google'ın incelemesine gönder, yayınla. Üretim sürümü de Google'ın incelemesinden geçer. Dahili test kanalı da "Inactive" ve test listesi seçilmemiş; hesabın listelerinin hiçbiri yalnız sahibi içermiyor. Ülkeler, liste, yükleme ve yayınlama sahibin kararı.
