@@ -4,6 +4,19 @@ Her oturumun kararları, bulguları ve değişiklikleri. En yeni kayıt en üstt
 
 ---
 
+## 2026-12-24 · Oturum 45 — Oyun yayında; güncellemesiz neyi değiştirebiliyoruz
+
+- **Yayında:** Google versionCode 4'ü gönderildiği gün onayladı; oyun 21 Aralık 16:22'den beri herkese açık (PLAY_RELEASE 11).
+- Sahip: "Do we haev a serverside control over the app ?". Kod ve Play Console okundu, hiçbir şey değiştirilmedi.
+- **Güncellemesiz değişebilen:**
+  - Remote Config'in altı anahtarı (`RemoteConfigKeys`): bulut kaydı açık/kapalı, yükleme ve okuma aralığı, satın alma doğrulaması, kazancın hemen yüklenmesi, bağlı hesabın her oturumda okuması. Girişten sonra, çalışma başına bir kez okunur.
+  - Cloud Code modülü (satın alma doğrulaması, iadeler, veri silme) ve günlük iki görevi: mağaza güncellemesi olmadan yeniden yüklenir.
+  - Unity'nin panelinde oyuncu hesapları ve bulut kayıtları.
+- **Yalnız güncellemeyle değişen:** bölümler, fiyatlar ve ödüller, metinler, tablolar (hepsi pakette, `Resources`), reklam ve altın paketleri (derleme ayarı). Zorunlu güncelleme, bakım kartı ve oyuncuya duyuru yok.
+- **Sınır:** Remote Config yalnız "Bulut kaydı" açık ve çevrimiçi oyuncuya ulaşır; anahtar kapalıyken Unity'nin hizmetleri hiç başlamaz.
+- **Google'ın "Prompt users to update" aracı** (App bundle explorer, Recovery tools): seçilen sürümün oyuncusuna her soğuk açılışta tam ekran güncelleme kartı; oyuncu kapatabilir. Play sürüm 4 için yalnız "New version missing" diyor: yeni sürüm çıkmadan kullanılamaz. Google'ın yardım sayfası aracın Play'in otomatik korumasıyla çalışmadığını yazıyor; bizde "installer check" açık. Çalışıp çalışmadığı versionCode 5 çıkınca kesinleşir.
+- **Öneri (sahibin kararı bekleniyor):** versionCode 5'e, reklam ve satın almadan önce üç uzaktan anahtar: en düşük sürüm (güncelleme kartı), kısa duyuru kartı, reklam ve paketler için açık/kapalı.
+
 ## 2026-12-21 · Oturum 44 — Üretim erişimi verildi, versionCode 4 Google'ın üretim incelemesinde
 
 - Sahip Google'ın e-postasını iletti: Museum Puzzle'a üretim erişimi verildi. Başvuru 20 Aralık 16:17'de gitmişti; cevap bir gün içinde geldi.
