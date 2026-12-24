@@ -4,6 +4,25 @@ Her oturumun kararları, bulguları ve değişiklikleri. En yeni kayıt en üstt
 
 ---
 
+## 2026-12-25 · Oturum 46 — Bir oyuncuya elle altın, güncellemesiz
+
+- Sahip bir oyuncunun hesabına 50.000 altın göndermek istedi: "for example i want to send his account 50k coins can i do chat ?", sonra "yes add".
+- **Yapıldı:** Unity'nin panelinde (`production`) oyuncunun bulut kaydındaki altın 50.000 artırıldı, başka hiçbir şey değişmedi. Sayfa yeniden yüklenince kayıt yazılanla aynıydı. Oyuncunun kimliği depoya yazılmaz.
+- **Yolu:** Player Management → Players → tam kimlikle ara → oyuncunun sayfası → Cloud Save → `save` → kalem. Yalnız `coins`'in rakamları değişir.
+- **Oyuncuya ulaşması:** "Bulut kaydı" açık ve çevrimiçi olmalı.
+  - Play Games'e bağlı hesap (versionCode 4): her açılışta ve arka plandan dönüşte.
+  - Bağlı olmayan hesap ya da versionCode 3: soğuk açılışta, en çok saatte bir.
+- **Gerçek eşitleme koduyla üç geçici deneme:**
+  - O arada oynamamış telefon hediyeyi ilk açılışta alır.
+  - Çevrimdışı oynamış telefon yeni bölümlerini ve altınını korur, hediyeyi bir kez alır.
+  - Telefon, panelde okuma ile kaydetme arasında yükleme yaparsa eski metin üstüne yazılır ve aradaki bölümler geri gider. Bu yüzden oyuncu oynamıyorken yapılır ve kaydetmeden hemen önce yeniden okunur.
+- **Tuzaklar:**
+  - Arama kutusunda kimliğin bir harfi eksikse panel yalnız "oyuncu bulunamadı" der.
+  - Kayıt, JSON'un içinde tırnaklı bir metindir; bir karakteri bozulursa oyun kaydı "hasarlı" sayar ve o oyuncunun eşitlemesi durur.
+  - 16 KB'ı geçen ilerleme sıkıştırılmış durur (`progressGz`), elle değiştirilemez.
+- **Oyuncuya haber gitmez:** "kaydın geldi" kartı yalnız bölüm sayısı büyüyünce çıkıyor, altın sessizce artıyor.
+- **Öneri (sahibin kararı bekleniyor):** düzenli hediye için sunucuda kaydını tutan bir hediye işlevi ve oyunda bir kart, versionCode 5'in uzaktan anahtarlarıyla birlikte (Oturum 45).
+
 ## 2026-12-24 · Oturum 45 — Oyun yayında; güncellemesiz neyi değiştirebiliyoruz
 
 - **Yayında:** Google versionCode 4'ü gönderildiği gün onayladı; oyun 21 Aralık 16:22'den beri herkese açık (PLAY_RELEASE 11).
